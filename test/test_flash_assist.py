@@ -37,3 +37,33 @@ def test_launch_ignores_a_missing_program(tmp_path: Path) -> None:
 
 def test_find_writers_returns_a_list() -> None:
     assert isinstance(flash_assist.find_writers(), list)
+
+
+def test_a_portable_rufus_in_downloads_is_found(monkeypatch, tmp_path: Path) -> None:
+    (tmp_path / "rufus-4.7.exe").write_bytes(b"MZ")
+    monkeypatch.setattr(flash_assist, "_roots", lambda: [tmp_path])
+    assert flash_assist.find_rufus() == tmp_path / "rufus-4.7.exe"
+
+
+def test_the_newest_portable_build_wins(monkeypatch, tmp_path: Path) -> None:
+    (tmp_path / "rufus-4.6.exe").write_bytes(b"MZ")
+    (tmp_path / "rufus-4.9.exe").write_bytes(b"MZ")
+    monkeypatch.setattr(flash_assist, "_roots", lambda: [tmp_path])
+    assert flash_assist.find_rufus() == tmp_path / "rufus-4.9.exe"
+
+
+def test_an_etcher_download_is_found(monkeypatch, tmp_path: Path) -> None:
+    (tmp_path / "balenaEtcher-Setup-2.1.exe").write_bytes(b"MZ")
+    monkeypatch.setattr(flash_assist, "_roots", lambda: [tmp_path])
+    assert flash_assist.find_etcher() == tmp_path / "balenaEtcher-Setup-2.1.exe"
+
+
+def test_a_chosen_file_becomes_a_writer(tmp_path: Path) -> None:
+    rufus = tmp_path / "rufus-4.7.exe"
+    rufus.write_bytes(b"MZ")
+    writer = flash_assist.writer_from_path(rufus)
+    assert writer.name == "Rufus" and writer.path == rufus
+
+    etcher = tmp_path / "balenaEtcher-portable.exe"
+    etcher.write_bytes(b"MZ")
+    assert flash_assist.writer_from_path(etcher).name == "balenaEtcher"

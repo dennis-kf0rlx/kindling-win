@@ -47,6 +47,7 @@ class WizardState:
     output: Path | None = None
     last_hash: str = ""
     last_manifest: str = ""
+    writer: str = ""
 
     @classmethod
     def load(cls) -> "WizardState":
@@ -59,6 +60,7 @@ class WizardState:
             output=_path_or_none(raw.get("output")),
             last_hash=str(raw.get("last_hash") or ""),
             last_manifest=str(raw.get("last_manifest") or ""),
+            writer=str(raw.get("writer") or ""),
         )
         if isinstance(raw.get("profile"), dict):
             state.profile = raw["profile"]
@@ -73,6 +75,7 @@ class WizardState:
             "profile": self.profile,
             "last_hash": self.last_hash,
             "last_manifest": self.last_manifest,
+            "writer": self.writer,
         }
         path = state_file()
         try:

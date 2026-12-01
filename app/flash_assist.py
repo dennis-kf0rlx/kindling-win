@@ -17,6 +17,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 RUFUS_URL = "https://rufus.ie/"
+
+
+def downloads_hint() -> Path:
+    """Where the user's browser put the download."""
+    from kindling_core import acquire
+
+    return acquire.download_dir()
 ETCHER_URL = "https://etcher.balena.io/"
 
 
@@ -46,12 +53,18 @@ def _roots() -> list[Path]:
     return roots
 
 
-def _find(names: list[str], subdirs: list[str]) -> Path | None:
+def _find(names: list[str], subdirs: list[str], patterns: tuple[str, ...] = ()) -> Path | None:
     for root in _roots():
         for subdir in subdirs:
             candidate = root / subdir
             if candidate.is_file():
                 return candidate
+        # Portable builds: the download keeps its version in the name
+        # (rufus-4.7.exe) and lands in Downloads, not in Program Files.
+        for pattern in patterns:
+            matches = sorted(root.glob(pattern), reverse=True)
+            if matches:
+                return matches[0]
     for name in names:
         found = shutil.which(name)
         if found:
@@ -61,14 +74,15 @@ def _find(names: list[str], subdirs: list[str]) -> Path | None:
 
 def find_rufus() -> Path | None:
     return _find(["rufus.exe", "rufus"],
-                 [r"Rufus\rufus.exe", r"Rufus\rufus-4.6.exe",
-                  r"Programs\Rufus\rufus.exe"])
+                 [r"Rufus\rufus.exe", r"Programs\Rufus\rufus.exe"],
+                 ("rufus*.exe", "Rufus*/rufus*.exe"))
 
 
 def find_etcher() -> Path | None:
     return _find(["balenaEtcher.exe", "balena-etcher"],
                  [r"balenaEtcher\balenaEtcher.exe",
-                  r"Programs\balena-etcher\balenaEtcher.exe"])
+                  r"Programs\balena-etcher\balenaEtcher.exe"],
+                 ("balenaEtcher*.exe", "balena-etcher*.exe"))
 
 
 def find_writers() -> list[Writer]:
@@ -84,6 +98,13 @@ def find_writers() -> list[Writer]:
                               "Click 'Flash from file', choose the image, pick "
                               "the stick, click Flash."))
     return writers
+
+
+def writer_from_path(path: Path | str) -> Writer:
+    """Treat a file the user picked as the writer they want to use."""
+    path = Path(path)
+    name = "balenaEtcher" if "etcher" in path.name.lower() else "Rufus"
+    return Writer(name, path, "Pick the stick in the writer's own window.")
 
 
 def launch(writer: Writer, image: Path) -> None:

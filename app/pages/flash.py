@@ -35,6 +35,8 @@ class FlashPage(Page):
         self.launch_box.pack(anchor="w")
         ttk.Button(tools, text="Open the folder",
                    command=self.open_folder).pack(anchor="w", pady=(8, 0))
+        ttk.Button(tools, text="I already have Rufus — choose the file…",
+                   command=self.choose_writer).pack(anchor="w", pady=(6, 0))
         links = ttk.Frame(tools)
         links.pack(anchor="w", pady=(8, 0))
         ttk.Button(links, text="Get Rufus (rufus.ie)",
@@ -61,13 +63,32 @@ class FlashPage(Page):
                 return
         self.refresh()
 
+    def choose_writer(self) -> None:
+        from tkinter import filedialog
+
+        chosen = filedialog.askopenfilename(
+            title="Choose Rufus or balenaEtcher",
+            initialdir=str(flash_assist.downloads_hint()),
+            filetypes=[("Program", "*.exe"), ("All files", "*.*")])
+        if not chosen:
+            return
+        self.app.state.writer = chosen
+        self.app.state.save()
+        self.app.log.append(events.OK, f"using {Path(chosen).name}")
+        self.refresh()
+
     def refresh(self) -> None:
         image = Path(self.app.state.output)
         self.set_text(flash_assist.instructions(image))
         for button in self.launch_buttons:
             button.destroy()
         self.launch_buttons = []
-        writers = flash_assist.find_writers()
+        writers = []
+        chosen = Path(self.app.state.writer) if self.app.state.writer else None
+        if chosen and chosen.is_file():
+            writers.append(flash_assist.writer_from_path(chosen))
+        writers += [w for w in flash_assist.find_writers()
+                    if chosen is None or w.path != chosen]
         if writers:
             for writer in writers:
                 button = ttk.Button(
