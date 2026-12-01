@@ -1,0 +1,32 @@
+kindling-win
+============
+
+Copyright (c) 2026 dennis-kf0rlx
+
+This project is the Windows front end for kindling and is released under the
+MIT licence (see LICENSE).
+
+It contains copies of files from the kindling project
+(https://github.com/dennis-kf0rlx/kindling, MIT, same author), kept
+byte-identical and listed with their hashes in
+kindling_core/provenance.json:
+
+    kindling_core/fat32.py              from build/fat32.py
+    kindling_core/ufs2.py               from build/ufs2.py
+    kindling_core/assets/install.sh     from assets/install.sh
+    kindling_core/assets/apply-deploy.py
+                                        from assets/apply-deploy.py
+    kindling_core/assets/deploy.schema.json
+                                        from assets/deploy.schema.json
+    kindling_core/assets/deploy.json    from assets/deploy.json
+
+kindling_core/builder.py is adapted from build/make_installer.py (same author,
+same licence): the patch steps are unchanged, the reporting and the safety
+guards are new.
+
+No OPNsense or FreeBSD code is included or redistributed. The OPNsense image is
+downloaded from OPNsense's own servers at the user's request.
+
+OPNsense is a registered trademark of Deciso B.V.
+FreeBSD is a registered trademark of The FreeBSD Foundation.
+This project is not affiliated with, endorsed by, or supported by either.

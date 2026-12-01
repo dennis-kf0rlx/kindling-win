@@ -1,0 +1,13 @@
+*.img
+*.img.bz2
+*.iso
+*.iso.bz2
+*.json.gz
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+build/
+dist/
+*.log
