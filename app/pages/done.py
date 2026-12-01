@@ -16,21 +16,22 @@ class DonePage(Page):
         self.summary.pack(anchor="w", pady=(0, 14))
 
         steps = (
-            "1. Switch the firewall PC off, plug the stick in, and switch it on.\n"
-            "2. At once, press the boot-menu key (usually F12, F11 or Esc) and "
-            "choose the USB stick.\n"
-            "3. The screen shows progress for under a minute; the PC switches "
-            "itself off when it is finished.\n"
-            "4. Unplug the stick and switch the PC on normally. OPNsense starts "
-            "with your settings.\n"
-            "5. Open a browser on a device plugged into the LAN side: "
-            "https:// plus the address you chose.\n"
+            "Switch the firewall PC off, plug the stick in, and switch it on.\n"
+            "Start it from the stick - every PC says on screen or in its manual "
+            "which key opens the boot menu.\n"
             "\n"
-            "The box is a plain OPNsense with your addresses filled in, not a "
-            "hardened one. Change the login, read the rules, and update it "
-            "before you trust it with a real network."
+            "The install runs by itself and the PC switches off when it is done. "
+            "Unplug the stick, start the PC normally, and open the address above "
+            "in a browser.\n"
         )
-        ttk.Label(self, text=steps, wraplength=760, justify="left").pack(anchor="w")
+        ttk.Label(self, text=steps, wraplength=760, justify="left",
+                  font=("Segoe UI", 11)).pack(anchor="w", pady=(0, 14))
+
+        ttk.Label(
+            self, wraplength=760, justify="left", foreground="#9a6700",
+            text=("It is a plain OPNsense with your addresses filled in, not a "
+                  "hardened one: change the root login and run the updates "
+                  "before you trust it with a real network.")).pack(anchor="w")
 
         nav = ttk.Frame(self)
         nav.pack(fill="x", side="bottom")
@@ -40,13 +41,12 @@ class DonePage(Page):
 
     def on_show(self) -> None:
         state = self.app.state
+        lan = state.profile.get("lan", {}).get("ip", "—")
         lines = []
         if state.output:
-            lines.append(f"file    : {state.output}")
-        if state.last_hash:
-            lines.append(f"sha256  : {state.last_hash}")
-        lan = state.profile.get("lan", {}).get("ip", "—")
-        lines.append(f"LAN     : https://{lan}")
+            lines.append(f"{state.output.name}  (the file you wrote, in Downloads)")
+        lines.append(f"Web interface: https://{lan}")
+        lines.append("Login: root, password opnsense, until you change it")
         self.summary.configure(text="\n".join(lines))
 
     def again(self) -> None:
