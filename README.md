@@ -26,6 +26,9 @@ can read, run, and check.
   one job properly — the app starts it with the image already selected.
 - **It does not ask for administrator rights.** There is no UAC prompt.
 - **It does not install anything.** No Python packages, no 7-Zip, no drivers.
+  The only exception is the one you are asked about: if Python is missing, the
+  launcher offers to install Python itself with winget, and does nothing unless
+  you answer `y`.
 - **It does not download programs.** Only the OPNsense image, over HTTPS.
 - **It does not change or redistribute OPNsense.** It copies your download and
   patches the copy.
@@ -36,8 +39,9 @@ to do if Windows shows a warning anyway.
 ## What you need
 
 - Windows 10 or 11
-- Python 3.10 or newer from <https://www.python.org/downloads/windows/> — during
-  setup, tick **Add python.exe to PATH**. This is the only thing to install.
+- Python 3.10 or newer. If it is missing, `start-kindling.cmd` asks whether to
+  install the latest one with winget — answer `y` and it does that, and nothing
+  else. (`python.org` works too: tick **Add python.exe to PATH**.)
 - The OPNsense **vga** image (the app can download it) — about 470 MB
 - A USB stick of 4 GB or more. Everything on it will be erased.
 - [Rufus](https://rufus.ie/) (a single small `.exe`, no installer) or
@@ -58,8 +62,9 @@ just run `python app\main.py`.)
 A window opens. If a black console window appears behind it, leave it there; it
 carries the messages.
 
-If Windows says Python was not found, install Python as described above, tick
-**Add python.exe to PATH**, and run the file again.
+If Python is missing, the launcher asks *"Install the latest Python now?
+[y/N]"*. `y` installs it with winget and carries on; `n` changes nothing and
+tells you where to get it.
 
 ## Step 3: build the image
 

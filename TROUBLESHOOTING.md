@@ -5,10 +5,18 @@ puts it on the clipboard; **Save** writes it to a file.
 
 ## Python
 
-**"Python 3.10 or newer is needed, and was not found."**
-Python is not installed, or is not on PATH. Install it from
-<https://www.python.org/downloads/windows/> and tick **Add python.exe to PATH**
-on the first screen of the installer. Close and reopen `start-kindling.cmd`.
+**The launcher asks "Install the latest Python now? [y/N]"**
+Answer `y`: it runs `winget install` for the latest Python and then starts
+kindling. Answer `n` (or Enter): nothing is installed or changed, and it tells
+you where to get Python. If you install Python by hand, tick **Add python.exe to
+PATH** on the first screen and reopen `start-kindling.cmd`.
+
+**"Python was not found; run without arguments to install from the Microsoft
+Store…"**
+That is the Microsoft Store *alias stub*, not Python. The launcher skips it and
+looks for a real interpreter; if it still ends up there, take the Store alias
+off under Settings → Apps → Advanced app settings → App execution aliases, or
+install Python from python.org.
 
 **The window does not open, and the console shows an error about `tkinter`.**
 Reinstall Python (or choose *Modify*) and make sure **tcl/tk and IDLE** is

@@ -1,35 +1,82 @@
 @echo off
 rem Kindling - the Windows front end.
-rem This file only starts Python. It downloads nothing, installs nothing and
-rem asks for no special permissions. See docs\DEFENDER.md.
-setlocal
+rem This file starts Python. If no usable Python is present it offers to install
+rem the latest one with winget - only if you answer y. It changes nothing else.
+rem See docs\DEFENDER.md.
+setlocal EnableExtensions
 set "HERE=%~dp0"
+set "APP=%HERE%app\main.py"
+set "PY="
 
-where py >nul 2>nul
-if %errorlevel%==0 goto with_py
-where python >nul 2>nul
-if %errorlevel%==0 goto with_python
-goto no_python
+call :detect
+if defined PY goto run
 
-:with_py
-py -3 "%HERE%app\main.py" %*
-goto done
-
-:with_python
-python "%HERE%app\main.py" %*
-goto done
-
-:no_python
+:offer
 echo.
-echo   Python 3.10 or newer is needed, and was not found.
+echo   Python 3.10 or newer is needed, and was not found on this PC.
 echo.
-echo   1. Go to https://www.python.org/downloads/windows/
-echo   2. Download the latest Python 3 for Windows and run it.
-echo   3. On the first screen, tick "Add python.exe to PATH".
-echo   4. Run this file again.
+choice /c yn /n /d n /m "   Install the latest Python now? [y/N] "
+if errorlevel 2 goto cancelled
+
+echo.
+echo   Installing Python with winget. This is the only thing kindling installs.
+winget install -e --id Python.Python.3.13 --silent --accept-package-agreements --accept-source-agreements
+if errorlevel 1 winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
+call :detect
+if not defined PY goto installed
+goto run
+
+:installed
+echo.
+echo   Python is installed, but this window still cannot see it.
+echo   Close this window and run start-kindling.cmd again.
 echo.
 pause
+endlocal & exit /b 1
 
-:done
-if errorlevel 1 pause
-endlocal
+:cancelled
+echo.
+echo   Nothing was installed and nothing was changed.
+echo   Python 3.10+ is available from https://www.python.org/downloads/windows/
+echo   (tick "Add python.exe to PATH" on the first screen).
+echo.
+endlocal & exit /b 1
+
+:run
+"%PY%" "%APP%" %*
+set "RC=%errorlevel%"
+if not "%RC%"=="0" pause
+endlocal & exit /b %RC%
+
+rem ---------------------------------------------------------------------------
+rem find a real interpreter: not the Microsoft Store alias, and it must have
+rem tkinter, which is what draws the window.
+rem ---------------------------------------------------------------------------
+:detect
+set "PY="
+for %%D in (
+  "%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+  "%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+  "%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
+  "%ProgramFiles%\Python313\python.exe"
+  "%ProgramFiles%\Python312\python.exe"
+  "%ProgramFiles%\Python311\python.exe"
+) do if not defined PY if exist "%%~D" call :try "%%~D"
+if not defined PY call :try_py
+if not defined PY call :try_path
+goto :eof
+
+:try
+"%~1" -c "import sys,tkinter;raise SystemExit(0 if sys.version_info>=(3,10) else 1)" >nul 2>nul
+if not errorlevel 1 set "PY=%~1"
+goto :eof
+
+:try_py
+where py >nul 2>nul || goto :eof
+for /f "usebackq delims=" %%P in (`py -3 -c "import sys;print(sys.executable)" 2^>nul`) do call :try "%%P"
+goto :eof
+
+:try_path
+where python >nul 2>nul || goto :eof
+for /f "usebackq delims=" %%P in (`python -c "import sys;print(sys.executable)" 2^>nul`) do call :try "%%P"
+goto :eof

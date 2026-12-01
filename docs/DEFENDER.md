@@ -20,7 +20,10 @@ something trying to hide. This page is the checklist to hold the app to.
 - **No raw disk access.** No `\\.\PhysicalDrive`, no device handles, no volume
   locking, no wiping. That is Rufus's job, with Rufus's signature on it.
 - **No self-update, no scheduled task, no registry keys, no startup entries.**
-- **No `pip install`, no downloads of programs, no `curl | shell`.**
+- **No `pip install`, no downloads of programs, no `curl | shell`.** The one
+  program that can be installed is Python itself, by the launcher, with
+  Microsoft's winget, and only after you answer `y` to a question on the
+  console.
 - **No shell strings.** Programs are started from a list of fixed arguments.
 - **No packed or downloaded code**, no `exec`/`eval` of remote content.
 - **No network listener.** Nothing can connect to it.
