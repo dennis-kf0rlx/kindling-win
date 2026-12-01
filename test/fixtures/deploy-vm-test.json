@@ -1,0 +1,26 @@
+{
+  "target_disk": "auto",
+  "shutdown": "halt",
+  "interfaces": {
+    "wan": "vtnet0",
+    "lan": "vtnet1"
+  },
+  "wan": {
+    "mode": "static",
+    "ip": "203.0.113.2",
+    "subnet": 24,
+    "gateway": ""
+  },
+  "lan": {
+    "ip": "192.168.10.242",
+    "subnet": 24,
+    "dhcp_start": "",
+    "dhcp_end": ""
+  },
+  "system": {
+    "hostname": "opnsense-test",
+    "domain": "internal",
+    "ssh_lan": true,
+    "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGc2Jl1wEAmAH+LHQCE2F2D2xCwQ09c0VqTqDU0VOR3I dsh-m18-opnsense-p6"
+  }
+}
