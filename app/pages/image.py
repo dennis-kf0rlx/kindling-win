@@ -139,6 +139,7 @@ class ImagePage(Page):
     def choose(self) -> None:
         chosen = filedialog.askopenfilename(
             title="Choose the OPNsense disk image",
+            initialdir=str(acquire.download_dir()),
             filetypes=[("Disk image", "*.img"), ("All files", "*.*")])
         if not chosen:
             return

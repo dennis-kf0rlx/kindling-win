@@ -205,7 +205,7 @@ def run_gui(state) -> int:
         # -- shared actions ----------------------------------------------
         def pick_output(self) -> bool:
             initial = self.state.output or self.state.image
-            folder = initial.parent if initial else Path.home()
+            folder = initial.parent if initial else acquire.download_dir()
             chosen = filedialog.asksaveasfilename(
                 title="Where should installer.img go?",
                 initialdir=str(folder), initialfile="installer.img",
@@ -220,6 +220,7 @@ def run_gui(state) -> int:
         def check_file(self) -> None:
             chosen = filedialog.askopenfilename(
                 title="Choose the installer image to check",
+                initialdir=str(acquire.download_dir()),
                 filetypes=[("Disk image", "*.img"), ("All files", "*.*")])
             if not chosen:
                 return

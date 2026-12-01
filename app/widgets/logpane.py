@@ -66,8 +66,11 @@ class LogPane(ttk.Frame):
         self.clipboard_append(self.contents())
 
     def save(self) -> None:
+        from kindling_core import acquire
+
         path = filedialog.asksaveasfilename(
             title="Save the log",
+            initialdir=str(acquire.download_dir()),
             defaultextension=".log",
             filetypes=[("Log file", "*.log"), ("Text file", "*.txt")])
         if not path:
