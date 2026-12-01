@@ -220,7 +220,7 @@ def fetch_checksums(version: str = releases.VERSION, *,
                 continue
         checksums = parse_checksums(text)
         if checksums:
-            notes("ok", f"checksum list from {host}")
+            notes("detail", f"checksum list from {host}")
             return checksums
         last = AcquireError(f"{url}: no checksums in the reply")
     raise AcquireError(f"could not fetch {name}: {last}")
@@ -274,7 +274,8 @@ def _stream_to_part(url: str, part: Path, *, started: int, timeout: float,
             part.unlink(missing_ok=True)
         length = response.headers.get("Content-Length")
         total = int(length) + started if length and length.isdigit() else 0
-        notes("info", f"downloading {url}")
+        notes("info", f"downloading {Path(url).name}")
+        notes("detail", f"from {url}")
         written = started
         mode = "ab" if started else "wb"
         with open(part, mode) as handle:
@@ -332,8 +333,8 @@ def download(urls: Iterable[str], dest: Path | str, *,
             except (urllib.error.URLError, TimeoutError, OSError,
                     AcquireError) as exc:
                 if _is_certificate_problem(exc):
-                    notes("warn", "the certificate check failed; trying the "
-                                  "Windows certificate store")
+                    notes("detail", "the certificate check failed; trying the "
+                                    "Windows certificate store")
                     context = _windows_store_context()
                     if context is not None:
                         try:
@@ -349,8 +350,8 @@ def download(urls: Iterable[str], dest: Path | str, *,
                                 AcquireError):
                             pass
                     if not finished:
-                        notes("warn", "still failing; downloading with Windows' "
-                                      "own curl instead")
+                        notes("detail", "still failing; downloading with Windows' "
+                                        "own curl instead")
                         part.unlink(missing_ok=True)
                         if _run_curl_download(url, part, timeout):
                             notes("ok", "the download finished with curl")
@@ -389,7 +390,7 @@ def decompress_bz2(src: Path | str, dest: Path | str, *,
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
     total = src.stat().st_size
-    notes("info", f"unpacking {src.name} ({total / (1 << 20):.0f} MB compressed)")
+    notes("info", f"unpacking ({total / (1 << 20):.0f} MB compressed)")
     read = 0
     decompressor = bz2.BZ2Decompressor()
     try:

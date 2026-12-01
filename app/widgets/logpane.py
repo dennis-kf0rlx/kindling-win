@@ -13,6 +13,7 @@ COLOURS = {
     events.INFO: "#24292f",
     events.WARN: "#9a6700",
     events.FAIL: "#cf222e",
+    events.DETAIL: "#6e7781",
 }
 
 
@@ -21,6 +22,7 @@ class LogPane(ttk.Frame):
 
     def __init__(self, master, rows: int = 12) -> None:
         super().__init__(master)
+        self.show_details = False
         self.text = tk.Text(self, height=rows, wrap="word", state="disabled",
                             relief="solid", borderwidth=1, padx=6, pady=4)
         scrollbar = ttk.Scrollbar(self, orient="vertical",
@@ -31,6 +33,9 @@ class LogPane(ttk.Frame):
         self.text.tag_configure("time", foreground="#6e7781")
 
         buttons = ttk.Frame(self)
+        self.details_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(buttons, text="Details", variable=self.details_var,
+                        command=self.toggle_details).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="Copy", width=8,
                    command=self.copy).pack(side="left", padx=(0, 4))
         ttk.Button(buttons, text="Save…", width=8,
@@ -43,7 +48,12 @@ class LogPane(ttk.Frame):
         self.rowconfigure(0, weight=1)
 
     # -- contents ---------------------------------------------------------
+    def toggle_details(self) -> None:
+        self.show_details = bool(self.details_var.get())
+
     def append(self, level: str, message: str) -> None:
+        if level == events.DETAIL and not self.show_details:
+            return
         stamp = datetime.now().strftime("%H:%M:%S")
         self.text.configure(state="normal")
         self.text.insert("end", f"{stamp}  ", "time")

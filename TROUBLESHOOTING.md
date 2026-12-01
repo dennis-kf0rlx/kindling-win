@@ -1,7 +1,9 @@
 # Troubleshooting
 
 The log pane at the bottom of the window is the first place to look. **Copy**
-puts it on the clipboard; **Save** writes it to a file.
+puts it on the clipboard; **Save** writes it to a file. **Details** shows the
+technical lines (file sizes, `/etc/rc`, EFI offsets, which TLS fallback ran) —
+include those when reporting a bug, they are not shown by default.
 
 ## Python
 

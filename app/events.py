@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-OK, INFO, WARN, FAIL = "ok", "info", "warn", "fail"
+OK, INFO, WARN, FAIL, DETAIL = "ok", "info", "warn", "fail", "detail"
 
 
 @dataclass(frozen=True)

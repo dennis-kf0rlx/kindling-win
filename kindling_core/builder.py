@@ -295,17 +295,17 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
 
         info = read_version(base)
         if info.usable:
-            notes("info", f"OPNsense    : {info.version} ({info.arch or '?'})")
+            notes("info", f"OPNsense {info.version} ({info.arch or '?'})")
         else:
-            notes("warn", f"OPNsense    : version unknown ({info.error})")
-        notes("info", f"base image : {base.name}")
+            notes("warn", f"OPNsense version unknown ({info.error})")
+        notes("detail", f"base image : {base.name} ({base.stat().st_size} bytes)")
         if not verify_only:
-            notes("info", f"/etc/rc    : {rc.size} bytes, original saved as {RC_BACKUP}")
+            notes("detail", f"/etc/rc    : {rc.size} bytes, original saved as {RC_BACKUP}")
             if script is not None:
-                notes("info", f"stage-2    : {SCRIPT_PATH} ({script.size} bytes)")
+                notes("detail", f"stage-2    : {SCRIPT_PATH} ({script.size} bytes)")
             if hook is not None:
-                notes("info", f"hook       : {HOOK_PATH} ({hook.size} bytes)")
-        notes("info", f"EFI part   : p{esp.index} at {esp.start:#x}")
+                notes("detail", f"hook       : {HOOK_PATH} ({hook.size} bytes)")
+        notes("detail", f"EFI part   : p{esp.index} at {esp.start:#x}")
 
         if verify_only:
             _check_cancel(cancel)
@@ -353,7 +353,7 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
             f"{free / (1 << 30):.1f} GB is free.")
 
     _check_cancel(cancel)
-    notes("info", f"copying {base.name} to {output.name}")
+    notes("info", f"making {output.name} from {base.name}")
     try:
         copy_with_progress(base, output, progress=progress, cancel=cancel)
     except Cancelled:
@@ -370,12 +370,13 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
     try:
         _check_cancel(cancel)
         patch(output, fs.lookup(RC_PATH), loader, "rc loader")
-        notes("ok", f"wrote the loader over {RC_PATH}")
+        notes("ok", "prepared the boot files")
+        notes("detail", f"wrote the loader over {RC_PATH}")
         if script is not None:
             patch(output, fs.lookup(SCRIPT_PATH),
                   pad(STAGE2.encode(), script.size, "stage-2 loader"),
                   "stage-2 loader")
-            notes("ok", "updated the old stage-2 script")
+            notes("detail", "updated the old stage-2 script")
         if hook is not None:
             patch(output, fs.lookup(HOOK_PATH), hook_payload, "10-install hook")
     finally:
@@ -390,12 +391,12 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
         for name, src in esp_files(deploy):
             if volume.read_file(name) != src.read_bytes():
                 raise BuildError(f"the EFI partition did not keep {name}")
-            notes("ok", f"copied {name} to the EFI partition")
+            notes("detail", f"copied {name} to the EFI partition")
         if volume.read_file(RC_BACKUP) != rc_orig:
             raise BuildError(f"the EFI partition did not keep {RC_BACKUP}")
 
     _check_cancel(cancel)
-    notes("info", "hashing the finished image")
+    notes("info", "checking the finished image")
     digest = sha256(output, progress=progress, cancel=cancel, note=output.name)
 
     manifest = {
@@ -420,9 +421,9 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
     sidecar.write_text(json.dumps(parsed, indent=2) + "\n",
                        encoding="utf-8", newline="\n")
 
-    notes("ok", f"finished: {output}")
+    notes("ok", f"saved: {output}")
     notes("ok", f"sha256: {digest}")
-    notes("info", f"details saved in {manifest_path.name}")
+    notes("detail", f"details saved in {manifest_path.name}")
 
     return BuildResult(output=output, sha256=digest, manifest=manifest_path,
                        profile=sidecar,
