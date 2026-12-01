@@ -1,0 +1,166 @@
+# kindling-win
+
+Build a USB stick that installs OPNsense and sets it up by itself — from a
+Windows desktop, with a window, without a command line and without installing
+anything.
+
+This is the Windows front end for [kindling](https://github.com/dennis-kf0rlx/kindling).
+It uses the same builder, so the image it produces is byte-for-byte the image the
+Linux and macOS flow produces. Nothing here is compiled: it is Python source you
+can read, run, and check.
+
+## What it does
+
+1. Lets you pick the official OPNsense download, or fetches it for you and
+   checks it against OPNsense's published SHA-256.
+2. Asks for the handful of settings the firewall needs — in practice, just the
+   LAN address.
+3. Builds `installer.img` and shows you every step while it works.
+4. Walks you through writing that file to a USB stick with Rufus.
+
+## What it deliberately does not do
+
+- **It does not write to the USB stick itself.** Opening a raw disk from a
+  script is exactly the behaviour antivirus software exists to stop, and one
+  wrong click erases the wrong disk. Rufus is signed, well known, and does this
+  one job properly — the app starts it with the image already selected.
+- **It does not ask for administrator rights.** There is no UAC prompt.
+- **It does not install anything.** No Python packages, no 7-Zip, no drivers.
+- **It does not download programs.** Only the OPNsense image, over HTTPS.
+- **It does not change or redistribute OPNsense.** It copies your download and
+  patches the copy.
+
+The details are in [docs/DEFENDER.md](docs/DEFENDER.md), which also explains what
+to do if Windows shows a warning anyway.
+
+## What you need
+
+- Windows 10 or 11
+- Python 3.9 or newer from <https://www.python.org/downloads/windows/> — during
+  setup, tick **Add python.exe to PATH**. This is the only thing to install.
+- The OPNsense **vga** image (the app can download it) — about 470 MB
+- A USB stick of 4 GB or more. Everything on it will be erased.
+- [Rufus](https://rufus.ie/) (a single small `.exe`, no installer) or
+  [balenaEtcher](https://etcher.balena.io/)
+
+## Step 1: get the files
+
+On GitHub, click **Code → Download ZIP**, then right-click the download and
+choose **Extract All**. Put the folder anywhere you like — your Documents
+folder, the Desktop, a OneDrive folder. There is no installer.
+
+## Step 2: start it
+
+Open the unzipped folder and double-click **`start-kindling.cmd`**.
+
+A window opens. If a black console window appears behind it, leave it there; it
+carries the messages.
+
+If Windows says Python was not found, install Python as described above, tick
+**Add python.exe to PATH**, and run the file again.
+
+## Step 3: build the image
+
+- **Build a USB stick** — the main path.
+- On the image screen, either **Download OPNsense 26.7** (the app fetches,
+  checks and unpacks it for you, so 7-Zip is not needed) or **Choose a file**
+  if you already have the `.img` or the `.bz2`.
+- On the settings screen, set the **firewall address** — for example
+  `192.168.77.1`. The handed-out address range fills in by itself. Everything
+  else has a sensible default; the advanced panel is there if you need it.
+- Click **Next: build**. It takes a few seconds. The window shows the steps and
+  finishes with the SHA-256 of the file it made.
+
+The image is written next to the OPNsense image, as `installer.img`. The
+original download is never modified.
+
+## Step 4: write the stick
+
+- Plug the stick in. **Everything on it will be erased.**
+- Click **Open Rufus with this image**. If Rufus is not installed, get it from
+  <https://rufus.ie/> and choose the image shown on screen.
+- In Rufus, pick the stick under **Device**, check the size, click **START**,
+  then **OK**. Rufus warns the image is not an ISO and offers **DD Image**
+  mode — accept that.
+- balenaEtcher works just as well: *Flash from file*, choose the image, pick the
+  stick, click *Flash*.
+
+## Step 5: install
+
+1. Switch the firewall PC off, plug the stick in, switch it on.
+2. Press the boot-menu key immediately — usually **F12**, **F11**, **F10** or
+   **Esc** — and choose the USB stick.
+3. The installer prints progress and switches the PC off after about a minute.
+4. Unplug the stick, switch the PC on normally. OPNsense starts with your
+   settings.
+5. On a computer plugged into the LAN side, open `https://` and the address you
+   chose.
+
+The login is whatever the stock image had: on an official OPNsense download that
+is `root` / `opnsense`.
+
+## Settings reference
+
+The window writes the same `deploy.json` the Linux flow uses.
+
+| setting | what it means |
+|---|---|
+| Firewall address (`lan.ip`) | The firewall's own address on your network. The only required setting. |
+| Subnet size (`lan.subnet`) | `24` is the usual home choice. |
+| Handed-out range (`lan.dhcp_start`, `lan.dhcp_end`) | Addresses the firewall gives to your devices. Suggested automatically. |
+| Internet connection (`wan`) | `dhcp` means "ask the provider". `static` needs an address and gateway. |
+| Host name, domain (`system`) | The box's name on your network. |
+| Advanced: install onto disk | `auto` is right unless the PC has more than one disk. |
+| Advanced: WAN/LAN port | Only if the automatic port choice is wrong, e.g. `igc0` / `igc1`. |
+| Advanced: SSH public key | Lets you log in over SSH on the LAN. |
+| Advanced: root password hash | A bcrypt hash (`$2y$10$…`), so the box is not left on the stock login. |
+| Advanced: when finished | Switch off (default) or restart. |
+
+Every value is checked with the same code that runs on the firewall, so a typo
+is caught before anything is written to a stick.
+
+## Command line
+
+The window is a front end; the work can also be done from a terminal:
+
+```bat
+python app\main.py --cli doctor
+python app\main.py --cli download
+python app\main.py --cli build --base OPNsense-26.7-vga-amd64.img --output installer.img
+python app\main.py --cli verify --file installer.img
+```
+
+`doctor` reports the Python version, tkinter, free space and whether Rufus was
+found. `--cli` paths are useful on any OS; the GUI is Windows-first but runs
+wherever Tkinter does.
+
+## Before you plug it in
+
+The installed box is a stock OPNsense with your addresses filled in. It is not
+hardened: change the root password, make your own admin user, read the firewall
+rules, update OPNsense, and check the WAN side is closed from outside. See
+[Before you plug it in](https://github.com/dennis-kf0rlx/kindling#before-you-plug-it-in)
+in the main project.
+
+## If something goes wrong
+
+See [TROUBLESHOOTING.md](TROUBLESHOOTING.md). The log pane has **Copy** and
+**Save** buttons — paste that into a bug report and the problem is usually
+obvious.
+
+## Credits and licence
+
+The builder, the installer payload and the settings format come from
+[kindling](https://github.com/dennis-kf0rlx/kindling), MIT, same author.
+Copies are kept byte-identical and audited by `tools/sync_core.py`; see
+`kindling_core/provenance.json`.
+
+OPNsense is a registered trademark of Deciso B.V.; FreeBSD of The FreeBSD
+Foundation. This project is not affiliated with, endorsed by, or supported by
+either. It does not ship or redistribute OPNsense code — it downloads OPNsense's
+own image at your request.
+
+MIT, see [LICENSE](LICENSE).
+
+AI note: written with an AI assistant, reviewed and tested by the author. The
+build is checked against the reference image hash in `VERSIONS.md`.

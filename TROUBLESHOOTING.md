@@ -1,0 +1,96 @@
+# Troubleshooting
+
+The log pane at the bottom of the window is the first place to look. **Copy**
+puts it on the clipboard; **Save** writes it to a file.
+
+## Python
+
+**"Python 3.9 or newer is needed, and was not found."**
+Python is not installed, or is not on PATH. Install it from
+<https://www.python.org/downloads/windows/> and tick **Add python.exe to PATH**
+on the first screen of the installer. Close and reopen `start-kindling.cmd`.
+
+**The window does not open, and the console shows an error about `tkinter`.**
+Reinstall Python (or choose *Modify*) and make sure **tcl/tk and IDLE** is
+ticked. On Linux, install `python3-tk`.
+
+**`python app\main.py --cli doctor`** tells you what this PC has: Python
+version, tkinter, free space, cached images and whether Rufus was found.
+
+## The download
+
+**"could not download the image"**
+The app tries OPNsense's package server first, then three mirrors. Check that
+the PC is online and not behind a proxy that blocks large HTTPS downloads. As a
+fallback, download the image yourself from <https://opnsense.org/download/>
+(choose **vga**, **amd64**), then use **Choose a file**.
+
+**"the downloaded file does not match the published checksum"**
+Something changed the bytes in transit (a captive portal, a broken proxy, a
+half-finished download). Delete the `.bz2` in the cache folder the app shows in
+the log — `%LOCALAPPDATA%\kindling\images` — and try again.
+
+**"is the nano/serial/dvd build"**
+Only the **vga** image works; it is the full disk image for a normal PC. Others
+have a different layout.
+
+## The build
+
+**"not an OPNsense disk image kindling understands"**
+The file you picked is not the unpacked `.img`. The download arrives as
+`…img.bz2`; the app unpacks it for you, but if you are choosing a file by hand,
+pick the `.img`.
+
+**"is already a kindling installer"**
+You pointed the app at a previously built `installer.img`. It cannot be built
+again — the original `/etc/rc` would be lost. Choose the stock OPNsense image
+instead.
+
+**"needs N bytes but the file on the image is only M bytes"**, or
+**"spans N bytes, more than one UFS2 block"**
+This OPNsense version changed the size of the files kindling replaces. Nothing
+can be done in the app; it is a builder limitation. Use the version listed in
+[VERSIONS.md](VERSIONS.md), and open an issue with the image version.
+
+**"not enough room"**
+A build needs room for the stock image plus a full copy, about 5 GB in total.
+Free some space, or pick an output folder on another disk with **Back** →
+change the destination.
+
+**The build stops at the copy step, or the file is half-written.**
+Stopping cancels safely and deletes the partial file. If the app was killed,
+delete `installer.img` and any `installer.img.part` and build again.
+
+**"the output would overwrite the original image"**
+Choose a different output name; the stock image is never written to.
+
+## The stick
+
+**Rufus is not found.**
+Download it from <https://rufus.ie/> (a single `.exe`, no installer). Run it,
+click **SELECT**, choose the `installer.img` the app built, pick the stick,
+**START**.
+
+**Rufus says the image is not an ISO.**
+That is expected. Accept **DD Image** mode.
+
+**The PC does not boot from the stick.**
+- Press the boot-menu key (F12/F11/F10/Esc) *during* the first second of power-on.
+- Try another USB port, ideally one on the back of the machine.
+- Make sure Secure Boot is not blocking the stick; OPNsense images are signed for
+  UEFI boot, but some firmware needs CSM or an explicit "USB" boot entry.
+- Check the stick size: 4 GB or more, and written as an image, not copied as a
+  file.
+
+**The install starts over again after the reboot.**
+In a virtual machine, take the installer disk out of the VM before booting the
+installed system. On real hardware, unplug the stick when the PC switches off.
+
+## Windows and antivirus
+
+**Windows shows a warning, or Defender quarantines something.**
+See [docs/DEFENDER.md](docs/DEFENDER.md) for exactly what this program does and
+does not do, and how to check a warning instead of clicking past it. The short
+version: the app downloads one file from opnsense.org, writes files in your own
+folders, and starts Rufus. It never asks for administrator rights, never opens a
+disk device, and never runs anything it downloaded.
