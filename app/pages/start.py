@@ -1,0 +1,65 @@
+"""The first screen: three plain choices, no jargon."""
+from __future__ import annotations
+
+from tkinter import ttk
+
+from kindling_core import releases
+from ..widgets import fields
+from .base import Page
+
+
+class StartPage(Page):
+    title = "Kindling"
+    subtitle = ("Makes a USB stick that installs OPNsense and sets it up by itself.")
+
+    def build(self) -> None:
+        box = ttk.Frame(self)
+        box.pack(fill="both", expand=True, pady=(8, 0))
+
+        fields.heading(box, "What would you like to do?").pack(anchor="w",
+                                                               pady=(0, 10))
+
+        choices = (
+            ("Build a USB stick",
+             "Pick the OPNsense download, choose your network settings, and "
+             "kindling makes the installer image for you.",
+             self._build_new),
+            ("I already have installer.img",
+             "Skip the build and go straight to the instructions for writing "
+             "the stick.",
+             self._already_built),
+            ("Check a file",
+             "Look at a finished installer image and say whether it is complete.",
+             self._check),
+        )
+        for title, description, command in choices:
+            row = ttk.Frame(box)
+            row.pack(fill="x", pady=(0, 14))
+            ttk.Button(row, text=title, width=30,
+                       command=command).pack(side="left", anchor="n")
+            ttk.Label(row, text=description, wraplength=420,
+                      justify="left", foreground="#57606a").pack(
+                side="left", padx=(14, 0), anchor="w")
+
+        ttk.Separator(box).pack(fill="x", pady=(4, 10))
+        state = self.app.state
+        if state.image and state.image.is_file():
+            text = f"Ready to use: {state.image}"
+        else:
+            text = (f"No OPNsense image yet. kindling can download "
+                    f"{releases.VERSION} ({releases.bz2_name()}, about 470 MB) "
+                    f"for you on the next screen.")
+        ttk.Label(box, text=text, foreground="#24292f").pack(anchor="w")
+
+    # -- choices ----------------------------------------------------------
+    def _build_new(self) -> None:
+        self.app.reset_flow()
+        self.go("image")
+
+    def _already_built(self) -> None:
+        if not self.app.state.output or not self.app.state.output.is_file():
+            self.app.pick_output()
+        self.go("flash")
+
+    def _check(self) -> None:
+        self.app.check_file()

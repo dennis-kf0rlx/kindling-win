@@ -1,0 +1,14 @@
+[project]
+name = "kindling-win"
+version = "0.1.0"
+description = "Windows desktop front end for kindling: build an OPNsense USB installer"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "dennis-kf0rlx" }]
+dependencies = []
+keywords = ["opnsense", "usb", "installer", "windows"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+addopts = "-q"
