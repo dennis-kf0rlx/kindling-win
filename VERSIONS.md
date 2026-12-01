@@ -48,6 +48,16 @@ plus a row here and an acceptance run (below).
 - **Repository guards** run in CI on every push: no compiled binaries, and no
   raw disk / elevation / download-and-execute patterns in the shipped code.
 
+- **The whole path was run end to end on a clean machine**: `--cli download`
+  fetched `OPNsense-26.7-vga-amd64.img.bz2` from `pkg.opnsense.org` (471 MB),
+  checked it against OPNsense's published SHA-256, unpacked it with `bz2`, and
+  `tools/check_golden.py` built `installer.img` from that exact file and got
+
+      65fa63cb7285e83bc7e394d796b5c4e3b3d689d44d6c158688e3ced6a01297a8
+
+  which is the reference hash. The same builder ran through the Windows job in
+  CI, and produced this same image from a Windows 11 VM with kindling 3da318d.
+
 ## What has not been checked yet
 
 - The **window itself on Windows** (clicking through the wizard, the file

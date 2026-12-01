@@ -270,8 +270,14 @@ def _note(level: str, text: str) -> None:
 
 
 def _progress(done: int, total: int, note: str) -> None:
-    if total:
-        print(f"\r{note} {done * 100 // total:3d}%  ", end="", flush=True)
+    """One rewriting line on a terminal; occasional lines when piped to a file."""
+    if not total:
+        return
+    percent = done * 100 // total
+    if sys.stdout.isatty():
+        print(f"\r{note} {percent:3d}%  ", end="", flush=True)
+    elif percent % 10 == 0:
+        print(f"[{percent:3d}%] {note}", flush=True)
 
 
 def doctor() -> int:
