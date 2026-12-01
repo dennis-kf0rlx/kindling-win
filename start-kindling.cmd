@@ -15,8 +15,9 @@ if defined PY goto run
 echo.
 echo   Python 3.10 or newer is needed, and was not found on this PC.
 echo.
-choice /c yn /n /d n /m "   Install the latest Python now? [y/N] "
-if errorlevel 2 goto cancelled
+set "ANSWER="
+set /p "ANSWER=   Install the latest Python now? [y/N] "
+if /i not "%ANSWER%"=="y" goto cancelled
 
 echo.
 echo   Installing Python with winget. This is the only thing kindling installs.
