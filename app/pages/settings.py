@@ -21,6 +21,28 @@ SUBNETS = ("24", "23", "22", "21", "20", "16", "25", "26", "27", "28", "29",
            "30", "31", "32")
 
 
+def suggested_range(address: str, subnet: str) -> tuple[str, str] | None:
+    """The handed-out range for an address, or None if it does not parse.
+
+    Kept a plain function so the arithmetic can be tested without a window.
+    """
+    try:
+        network = ipaddress.IPv4Network(f"{address}/{subnet}", strict=False)
+        host = ipaddress.IPv4Address(address)
+    except ValueError:
+        return None
+    # Keep the address's own network part: 10.88.55.1/16 hands out
+    # 10.88.55.100-199, not 10.88.0.100-199.
+    base = int(host) & ~0xFF
+    first, last = base + 100, base + 199
+    top = int(network.broadcast_address) - 1
+    if first > top:
+        return None
+    if last > top:
+        last = top
+    return str(ipaddress.IPv4Address(first)), str(ipaddress.IPv4Address(last))
+
+
 class SettingsPage(Page):
     title = "Step 2: your network settings"
     subtitle = ("The only one you usually need is the LAN address: the "
@@ -40,6 +62,11 @@ class SettingsPage(Page):
         self.lan_ip = fields.Field(lan, "Firewall address", "e.g. 192.168.77.1",
                                    on_change=self.lan_changed)
         self.lan_ip.pack(fill="x")
+        # Typing updates the range as you go; leaving the field or pressing
+        # Enter also repairs a range that no longer fits the network (a saved
+        # profile, or a paste that skipped a keystroke).
+        self.lan_ip.entry.bind("<FocusOut>", self.repair_range)
+        self.lan_ip.entry.bind("<Return>", self.repair_range)
         subnet_row = ttk.Frame(lan)
         subnet_row.pack(fill="x")
         ttk.Label(subnet_row, text="Subnet size").pack(side="left")
@@ -154,6 +181,12 @@ class SettingsPage(Page):
                 self.dhcp_start.set(want_start)
                 self.dhcp_end.set(want_end)
                 self.dhcp_touched = True
+        # A saved profile can be inconsistent (an address from one network and
+        # a range from another). That range was never hand-made for this
+        # network, so replace it instead of trusting it.
+        if (want_start or want_end) and not self.range_fits():
+            self.dhcp_touched = False
+            self.suggest_dhcp()
         self.wan_changed()
         self.validate()
 
@@ -175,6 +208,25 @@ class SettingsPage(Page):
         static = self.wan_mode.get() == "static"
         for widget in (self.wan_ip, self.wan_gateway, self.wan_subnet):
             widget.enable(static)
+        self.validate()
+
+    def range_fits(self) -> bool:
+        """Is the handed-out range inside the network the address defines?"""
+        try:
+            network = ipaddress.IPv4Network(
+                f"{self.lan_ip.get()}/{self.lan_subnet.get()}", strict=False)
+            first = ipaddress.IPv4Address(self.dhcp_start.get())
+            last = ipaddress.IPv4Address(self.dhcp_end.get())
+        except ValueError:
+            return False
+        return first in network and last in network and first <= last
+
+    def repair_range(self, _event=None) -> None:
+        if not self.range_fits():
+            self.suggest_dhcp()
+            self.app.log.append(
+                events.WARN, "the handed-out range did not fit the network; "
+                             "suggested one that does")
         self.validate()
 
     def suggest_dhcp(self) -> None:
