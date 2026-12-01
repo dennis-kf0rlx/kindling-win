@@ -54,16 +54,54 @@ class ImagePage(Page):
         self.next_button.pack(side="right")
 
         self.image: Path | None = self.app.state.image
+        self.picked_by_user = False
+        self.announced = False
         self.refresh()
 
     # -- state ------------------------------------------------------------
     def on_show(self) -> None:
         self.image = self.app.state.image
+        if self.image is not None and not self.picked_by_user:
+            try:
+                in_downloads = self.image.parent == acquire.download_dir()
+            except OSError:
+                in_downloads = False
+            if in_downloads and not self.announced:
+                self.announced = True
+                self.app.log.append(events.OK, f"using {self.image.name} from Downloads")
+        if self.image is None:
+            found = self.find_in_downloads()
+            if found is not None:
+                self.image = found
+                self.app.state.image = found
+                self.app.state.save()
+                self.app.log.append(events.OK, f"found {found.name} in Downloads")
         self.refresh()
         if self.image is None and not self.app.worker.busy:
             self.app.log.append(
                 events.INFO,
-                "Choose the image already on this PC, or let kindling download it.")
+                "nothing in Downloads yet: download the image, or choose a file")
+
+    def find_in_downloads(self) -> Path | None:
+        """An image already sitting in Downloads needs no download."""
+        folder = acquire.download_dir()
+        try:
+            if not folder.is_dir():
+                return None
+        except OSError:
+            return None
+        named = folder / releases.img_name()
+        if named.is_file():
+            return named
+        others = sorted(folder.glob("*.img"))
+        if len(others) == 1:
+            return others[0]
+        if others:
+            names = ", ".join(path.name for path in others[:3])
+            self.app.log.append(
+                events.INFO, f"{len(others)} disk images in Downloads ({names}); "
+                             f"pick the right one with Choose a file")
+        return None
 
     def refresh(self) -> None:
         if self.image and self.image.is_file():
@@ -120,6 +158,7 @@ class ImagePage(Page):
     def _downloaded(self, image: Path) -> None:
         self.download_button.state(["!disabled"])
         self.image = Path(image)
+        self.picked_by_user = True
         self.app.state.image = self.image
         self.app.state.save()
         self.refresh()
@@ -149,6 +188,7 @@ class ImagePage(Page):
             self.app.log.append(events.FAIL, problem)
             return
         self.image = path
+        self.picked_by_user = True
         self.app.state.image = path
         self.app.state.save()
         self.app.log.append(events.OK, f"using {path}")
