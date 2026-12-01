@@ -20,7 +20,7 @@ plus a row here and an acceptance run (below).
 
 ## What has been checked
 
-- **Unit tests** (`python -m pytest -q`) pass on Linux with Python 3.9 and 3.14,
+- **Unit tests** (`python -m pytest -q`) pass on Linux with Python 3.10, 3.13 and 3.14,
   and on Windows (CI, Python 3.12). They cover the profile validator, the
   download/resume/checksum paths, the `bz2` unpacker, the builder's guards, the
   worker thread, the flash hand-off and both repository guards.
@@ -59,5 +59,5 @@ These are the four acceptance checks to do before calling a release final:
 
 ## Python
 
-3.9 or newer, standard library only, no third-party packages at run time.
+3.10 or newer, standard library only, no third-party packages at run time.
 Tkinter is required for the window (it ships with the python.org installer).

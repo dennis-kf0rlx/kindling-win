@@ -5,7 +5,7 @@ puts it on the clipboard; **Save** writes it to a file.
 
 ## Python
 
-**"Python 3.9 or newer is needed, and was not found."**
+**"Python 3.10 or newer is needed, and was not found."**
 Python is not installed, or is not on PATH. Install it from
 <https://www.python.org/downloads/windows/> and tick **Add python.exe to PATH**
 on the first screen of the installer. Close and reopen `start-kindling.cmd`.

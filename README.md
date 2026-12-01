@@ -36,7 +36,7 @@ to do if Windows shows a warning anyway.
 ## What you need
 
 - Windows 10 or 11
-- Python 3.9 or newer from <https://www.python.org/downloads/windows/> — during
+- Python 3.10 or newer from <https://www.python.org/downloads/windows/> — during
   setup, tick **Add python.exe to PATH**. This is the only thing to install.
 - The OPNsense **vga** image (the app can download it) — about 470 MB
 - A USB stick of 4 GB or more. Everything on it will be erased.

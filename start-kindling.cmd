@@ -21,7 +21,7 @@ goto done
 
 :no_python
 echo.
-echo   Python 3.9 or newer is needed, and was not found.
+echo   Python 3.10 or newer is needed, and was not found.
 echo.
 echo   1. Go to https://www.python.org/downloads/windows/
 echo   2. Download the latest Python 3 for Windows and run it.
