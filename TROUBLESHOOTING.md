@@ -7,6 +7,12 @@ include those when reporting a bug, they are not shown by default.
 
 ## Python
 
+**The settings screen shows an address I did not type.**
+The window remembers your last settings in
+`%LOCALAPPDATA%\kindling\state.json` (so a second stick does not need the same
+answers again). **Reset to defaults** on that screen puts it back to
+`192.168.1.1`, or delete that file.
+
 **The launcher asks "Install the latest Python now? [y/N]"**
 Answer `y`: it runs `winget install` for the latest Python and then starts
 kindling. Answer `n` (or Enter): nothing is installed or changed, and it tells

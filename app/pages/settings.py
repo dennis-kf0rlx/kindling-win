@@ -142,6 +142,8 @@ class SettingsPage(Page):
             side="left")
         ttk.Button(nav, text="Show the settings file…",
                    command=self.show_json).pack(side="left", padx=(10, 0))
+        ttk.Button(nav, text="Reset to defaults",
+                   command=self.reset_defaults).pack(side="left", padx=(10, 0))
         self.next_button = ttk.Button(nav, text="Next: build →",
                                       command=self.next)
         self.next_button.pack(side="right")
@@ -314,6 +316,15 @@ class SettingsPage(Page):
         self.app.state.profile = self.collect()
         self.app.state.save()
         self.go("build")
+
+    def reset_defaults(self) -> None:
+        from ..state import default_profile
+
+        profile = default_profile()
+        self.load(profile)
+        self.app.state.profile = profile
+        self.app.state.save()
+        self.app.log.append(events.OK, "settings back to the usual defaults")
 
     # -- raw editor -------------------------------------------------------
     def show_json(self) -> None:
