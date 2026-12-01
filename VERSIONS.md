@@ -6,7 +6,10 @@
 |---|---|---|---|
 | 26.7 | `OPNsense-26.7-vga-amd64.img` | supported | the version kindling-win downloads by default |
 
-Only the **vga** (amd64) image is supported. The nano, serial and dvd images
+The version is read from each image before it is used
+(`/usr/local/opnsense/version/core`), so a hand-picked file is labelled with
+what it actually is, and anything that is not an OPNsense disk image is refused
+on the spot. Only the **vga** (amd64) image is supported. The nano, serial and dvd images
 have a different layout and are rejected before the download starts.
 
 Changing the supported version is a one-line edit in `kindling_core/releases.py`

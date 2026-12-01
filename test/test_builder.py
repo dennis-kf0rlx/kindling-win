@@ -130,3 +130,57 @@ def test_dry_run_reports_without_writing(tmp_path: Path, monkeypatch) -> None:
     result = builder.build(base, tmp_path / "out.img", SAMPLE, dry_run=True)
     assert not (tmp_path / "out.img").exists()
     assert result.esp_offset == 4096
+
+
+# -- version sniffing -----------------------------------------------------
+def test_version_of_a_plain_file_is_unknown(tmp_path: Path) -> None:
+    base = _dummy_base(tmp_path)
+    info = builder.read_version(base)
+    assert not info.usable
+    assert "not an OPNsense disk image" in (info.error or "")
+
+
+def test_version_is_read_from_the_image(monkeypatch, tmp_path: Path) -> None:
+    payload = b'{"CORE_ABI": "26.7", "CORE_ARCH": "amd64"}'
+
+    class FakeEntry:
+        is_file = True
+
+    class FakeFS:
+        def lookup(self, path):
+            return FakeEntry()
+
+        def read(self, entry):
+            return payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(builder.ufs2, "open_image", lambda path: FakeFS())
+    info = builder.read_version(_dummy_base(tmp_path))
+    assert info.usable and info.version == "26.7" and info.arch == "amd64"
+
+
+def test_version_file_without_abi_is_reported(monkeypatch, tmp_path: Path) -> None:
+    class FakeEntry:
+        is_file = True
+
+    class FakeFS:
+        def lookup(self, path):
+            return FakeEntry()
+
+        def read(self, entry):
+            return b'{"CORE_ARCH": "amd64"}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(builder.ufs2, "open_image", lambda path: FakeFS())
+    info = builder.read_version(_dummy_base(tmp_path))
+    assert not info.usable and "CORE_ABI" in (info.error or "")

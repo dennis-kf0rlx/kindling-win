@@ -58,6 +58,16 @@ have a different layout.
 
 ## The build
 
+**"This does not look like an OPNsense disk image"**
+The app reads `/usr/local/opnsense/version/core` out of the file; if that is not
+there, the file is not an OPNsense `vga` disk image (a `.bz2`, an ISO, a random
+`.img`, a prepared installer). Unpack the download or pick the right file.
+
+**"OPNsense X — kindling is tested on 26.7"**
+You chose a different release. It is allowed, but the result is not the tested
+build; if it fails, it fails in ways this project has not seen. The reference is
+in [VERSIONS.md](VERSIONS.md).
+
 **"not an OPNsense disk image kindling understands"**
 The file you picked is not the unpacked `.img`. The download arrives as
 `…img.bz2`; the app unpacks it for you, but if you are choosing a file by hand,

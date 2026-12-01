@@ -33,6 +33,7 @@ RC_PATH = "/etc/rc"
 SCRIPT_PATH = "/root/install-to-disk.sh"
 HOOK_PATH = "/usr/local/etc/rc.syshook.d/early/10-install"
 RC_BACKUP = "RCORIG.BIN"
+VERSION_PATH = "/usr/local/opnsense/version/core"
 LOADER_MARKER = b"kindling-loader"
 COPY_BLOCK = 8 << 20
 HASH_BLOCK = 8 << 20
@@ -91,6 +92,45 @@ def _never() -> bool:
 def _check_cancel(cancel: Cancel) -> None:
     if cancel():
         raise Cancelled()
+
+
+@dataclass(frozen=True)
+class ImageVersion:
+    """What the image says it is. Both fields are None when we cannot tell."""
+
+    version: str | None = None
+    arch: str | None = None
+    error: str | None = None
+
+    @property
+    def usable(self) -> bool:
+        return self.version is not None
+
+
+def read_version(image: Path | str) -> ImageVersion:
+    """Read the OPNsense version out of a stock image, without mounting it.
+
+    All OPNsense images carry `/usr/local/opnsense/version/core`, a small JSON
+    file with CORE_ABI and CORE_ARCH, so a file chosen by hand can be checked
+    against the version this build is tested on.
+    """
+    try:
+        with ufs2.open_image(Path(image)) as fs:
+            entry = fs.lookup(VERSION_PATH)
+            if not entry.is_file:
+                return ImageVersion(error=f"{VERSION_PATH} is not a file")
+            raw = fs.read(entry).decode("utf-8", "replace")
+    except (ufs2.UFS2Error, struct.error, OSError) as exc:
+        return ImageVersion(error=f"not an OPNsense disk image ({exc})")
+    try:
+        data = json.loads(raw)
+    except ValueError as exc:
+        return ImageVersion(error=f"{VERSION_PATH} is not JSON ({exc})")
+    version = str(data.get("CORE_ABI") or "").strip() or None
+    arch = str(data.get("CORE_ARCH") or "").strip() or None
+    if version is None:
+        return ImageVersion(arch=arch, error="no CORE_ABI in the version file")
+    return ImageVersion(version=version, arch=arch)
 
 
 @dataclass
@@ -253,6 +293,11 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
         loader = pad(STAGE2.encode(), rc.size, "rc loader")
         hook_payload = pad(HOOK, hook.size, "10-install hook") if hook else b""
 
+        info = read_version(base)
+        if info.usable:
+            notes("info", f"OPNsense    : {info.version} ({info.arch or '?'})")
+        else:
+            notes("warn", f"OPNsense    : version unknown ({info.error})")
         notes("info", f"base image : {base.name}")
         if not verify_only:
             notes("info", f"/etc/rc    : {rc.size} bytes, original saved as {RC_BACKUP}")

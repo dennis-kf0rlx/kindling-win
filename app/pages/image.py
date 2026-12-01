@@ -5,6 +5,7 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 
 from kindling_core import acquire, releases
+from kindling_core import builder as builder_mod
 
 from .. import events
 from ..widgets import fields
@@ -68,13 +69,39 @@ class ImagePage(Page):
         if self.image and self.image.is_file():
             megabytes = self.image.stat().st_size / (1 << 20)
             self.status.configure(text=f"Using: {self.image}")
+            self.next_button.state(["!disabled"])
             self.detail.configure(
                 text=f"{megabytes:,.0f} MB on disk. This file is not changed; "
                      f"kindling writes installer.img next to it.")
-            self.next_button.state(["!disabled"])
+            self.show_version(self.image)
         else:
             self.status.configure(text="No OPNsense image chosen yet.")
             self.detail.configure(text="")
+            self.next_button.state(["disabled"])
+
+    def show_version(self, image) -> None:
+        """Say which OPNsense the chosen file is, and stop if it is not one."""
+        info = builder_mod.read_version(image)
+        megabytes = image.stat().st_size / (1 << 20)
+        base = (f"{megabytes:,.0f} MB on disk. This file is not changed; "
+                f"kindling writes installer.img next to it.")
+        if info.usable and info.version == releases.VERSION:
+            self.detail.configure(
+                foreground="#1a7f37",
+                text=f"OPNsense {info.version} ({info.arch or '?'}) — the version "
+                     f"this build is tested on.\n{base}")
+        elif info.usable:
+            self.detail.configure(
+                foreground="#9a6700",
+                text=f"OPNsense {info.version} ({info.arch or '?'}) — kindling is "
+                     f"tested on {releases.VERSION}. This one may work, but it is "
+                     f"untested; the image it makes is not the reference one.\n{base}")
+        else:
+            self.detail.configure(
+                foreground="#cf222e",
+                text=f"This does not look like an OPNsense disk image "
+                     f"({info.error}). Pick the .img from the OPNsense 'vga' "
+                     f"download.")
             self.next_button.state(["disabled"])
 
     # -- actions ----------------------------------------------------------
@@ -97,6 +124,9 @@ class ImagePage(Page):
         self.app.state.save()
         self.refresh()
         self.app.log.append(events.OK, "the image is ready")
+        info = builder_mod.read_version(self.image)
+        if info.usable:
+            self.app.log.append(events.OK, f"OPNsense {info.version} ({info.arch or '?'})")
 
     def _failed(self, message: str) -> None:
         self.download_button.state(["!disabled"])
@@ -121,6 +151,12 @@ class ImagePage(Page):
         self.app.state.image = path
         self.app.state.save()
         self.app.log.append(events.OK, f"using {path}")
+        info = builder_mod.read_version(path)
+        if info.usable:
+            level = events.OK if info.version == releases.VERSION else events.WARN
+            self.app.log.append(level, f"OPNsense {info.version} ({info.arch or '?'})")
+        else:
+            self.app.log.append(events.FAIL, f"not an OPNsense image: {info.error}")
         self.refresh()
 
     def next(self) -> None:

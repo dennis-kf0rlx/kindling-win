@@ -67,3 +67,12 @@ def test_builder_dry_run_writes_nothing(tmp_path: Path) -> None:
                            dry_run=True)
     assert not (tmp_path / "out.img").exists()
     assert result.payload == ()
+
+
+@pytest.mark.skipif(not IMAGE.is_file(), reason="no stock image available")
+def test_real_image_carries_its_version() -> None:
+    from kindling_core import builder
+
+    info = builder.read_version(IMAGE)
+    assert info.usable, info.error
+    assert info.arch == "amd64"

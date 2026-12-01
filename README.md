@@ -71,7 +71,10 @@ tells you where to get it.
 - **Build a USB stick** — the main path.
 - On the image screen, either **Download OPNsense 26.7** (the app fetches,
   checks and unpacks it for you, so 7-Zip is not needed) or **Choose a file**
-  if you already have the `.img` or the `.bz2`.
+  if you already have the `.img` or the `.bz2`. Either way the app reads the
+  version out of the image and says so: a different OPNsense release is allowed
+  but flagged as untested, and a file that is not an OPNsense image at all is
+  refused there rather than failing later.
 - On the settings screen, set the **firewall address** — for example
   `192.168.77.1`. The handed-out address range fills in by itself. Everything
   else has a sensible default; the advanced panel is there if you need it.
