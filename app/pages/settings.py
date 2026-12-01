@@ -187,6 +187,9 @@ class SettingsPage(Page):
         if (want_start or want_end) and not self.range_fits():
             self.dhcp_touched = False
             self.suggest_dhcp()
+            self.app.log.append(
+                events.INFO, "the saved handed-out range did not fit the saved "
+                             "address, so kindling picked one that does")
         self.wan_changed()
         self.validate()
 
@@ -222,11 +225,10 @@ class SettingsPage(Page):
         return first in network and last in network and first <= last
 
     def repair_range(self, _event=None) -> None:
+        # Leaving the field is not an event worth narrating: the range visible
+        # on screen is the whole story.
         if not self.range_fits():
             self.suggest_dhcp()
-            self.app.log.append(
-                events.WARN, "the handed-out range did not fit the network; "
-                             "suggested one that does")
         self.validate()
 
     def suggest_dhcp(self) -> None:
