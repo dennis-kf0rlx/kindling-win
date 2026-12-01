@@ -27,7 +27,8 @@ class SettingsPage(Page):
                 "firewall's own address on your network.")
 
     def build(self) -> None:
-        self.auto_dhcp = True
+        self.dhcp_touched = False
+        self._suggesting = False
         self.advanced_shown = False
         container = ttk.Frame(self)
         container.pack(fill="both", expand=True)
@@ -143,22 +144,31 @@ class SettingsPage(Page):
         self.adv_key.set(str(system.get("ssh_pubkey") or ""))
         self.adv_hash.set(str(system.get("root_password_hash") or ""))
         self.adv_shutdown.set(str(profile.get("shutdown") or "halt"))
-        # Only fill the handed-out range in when the profile has none, so a
-        # range typed earlier is never quietly replaced.
-        self.auto_dhcp = not (self.dhcp_start.get() and self.dhcp_end.get())
-        if self.auto_dhcp:
-            self.suggest_dhcp()
+        # Suggest the range for this network, then put back a range the profile
+        # really had (and remember that it was hand-made, so it is left alone).
+        want_start, want_end = str(lan.get("dhcp_start") or ""), str(lan.get("dhcp_end") or "")
+        self.dhcp_touched = False
+        self.suggest_dhcp()
+        if want_start or want_end:
+            if (want_start, want_end) != (self.dhcp_start.get(), self.dhcp_end.get()):
+                self.dhcp_start.set(want_start)
+                self.dhcp_end.set(want_end)
+                self.dhcp_touched = True
         self.wan_changed()
         self.validate()
 
     # -- reactions --------------------------------------------------------
     def lan_changed(self) -> None:
-        if self.auto_dhcp:
+        # The handed-out range follows the LAN address until the range itself
+        # is edited by hand, so changing 192.168.77.1 to 192.168.50.1 does not
+        # leave a range from the old network behind.
+        if not self.dhcp_touched:
             self.suggest_dhcp()
         self.validate()
 
     def dhcp_edited(self) -> None:
-        self.auto_dhcp = False
+        if not self._suggesting:
+            self.dhcp_touched = True
         self.validate()
 
     def wan_changed(self) -> None:
