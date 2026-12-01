@@ -15,23 +15,17 @@ class DonePage(Page):
                                  font=("Consolas", 10))
         self.summary.pack(anchor="w", pady=(0, 14))
 
-        steps = (
-            "Switch the firewall PC off, plug the stick in, and switch it on.\n"
-            "Start it from the stick - every PC says on screen or in its manual "
-            "which key opens the boot menu.\n"
-            "\n"
-            "The install runs by itself and the PC switches off when it is done. "
-            "Unplug the stick, start the PC normally, and open the address above "
-            "in a browser.\n"
-        )
-        ttk.Label(self, text=steps, wraplength=760, justify="left",
-                  font=("Segoe UI", 11)).pack(anchor="w", pady=(0, 14))
-
         ttk.Label(
-            self, wraplength=760, justify="left", foreground="#9a6700",
-            text=("It is a plain OPNsense with your addresses filled in, not a "
-                  "hardened one: change the root login and run the updates "
-                  "before you trust it with a real network.")).pack(anchor="w")
+            self, wraplength=760, justify="left", font=("Segoe UI", 11),
+            text=("Start the firewall PC from the stick. It installs by itself "
+                  "and switches off; then start it normally and open the "
+                  "address above.")).pack(anchor="w", pady=(0, 12))
+
+        ttk.Button(self, text="Read the guide (opens in your browser)",
+                   command=self.open_guide).pack(anchor="w", pady=(0, 12))
+        ttk.Label(self, wraplength=760, justify="left", foreground="#9a6700",
+                  text=("Plain OPNsense, not hardened: change the root login "
+                        "and run the updates first.")).pack(anchor="w")
 
         nav = ttk.Frame(self)
         nav.pack(fill="x", side="bottom")
@@ -48,6 +42,13 @@ class DonePage(Page):
         lines.append(f"Web interface: https://{lan}")
         lines.append("Login: root, password opnsense, until you change it")
         self.summary.configure(text="\n".join(lines))
+
+    GUIDE = "https://github.com/dennis-kf0rlx/kindling-win#readme"
+
+    def open_guide(self) -> None:
+        import webbrowser
+
+        webbrowser.open(self.GUIDE)
 
     def again(self) -> None:
         self.app.reset_flow()
