@@ -230,3 +230,22 @@ def test_checksum_list_falls_back_to_curl(monkeypatch) -> None:
 
     found = acquire.fetch_checksums("26.7")
     assert found["OPNsense-26.7-vga-amd64.img.bz2"] == "a" * 64
+
+
+def test_downloads_folder_comes_from_the_shell(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(acquire, "_shell_folder", lambda name: tmp_path)
+    assert acquire.download_dir() == tmp_path
+
+
+def test_downloads_folder_falls_back_to_the_profile(monkeypatch) -> None:
+    monkeypatch.setattr(acquire, "_shell_folder", lambda name: None)
+    assert acquire.download_dir() == Path.home() / "Downloads"
+
+
+def test_state_folder_comes_from_the_shell(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("KINDLING_CACHE", raising=False)
+    monkeypatch.setattr(acquire.sys, "platform", "win32")
+    monkeypatch.setattr(
+        acquire, "_shell_folder",
+        lambda name: tmp_path if name == "Local AppData" else None)
+    assert acquire.cache_root() == tmp_path / "kindling"

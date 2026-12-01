@@ -48,40 +48,61 @@ def _never() -> bool:
     return False
 
 
+DOWNLOADS_GUID = "{374DE290-123F-4565-9164-39C4925E467B}"
+SHELL_FOLDER_KEYS = (
+    r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders",
+    r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders",
+)
+
+
+def _shell_folder(name: str) -> Path | None:
+    """Ask the current user where one of their folders is.
+
+    Windows owns this: the value lives in HKCU, may be REG_EXPAND_SZ
+    (``%USERPROFILE%\\Downloads``) and may differ per user, so the registry is
+    the source of truth and the environment is only a fallback.
+    """
+    if sys.platform != "win32":
+        return None
+    try:
+        import winreg
+    except ImportError:  # pragma: no cover - only on odd builds
+        return None
+    for key_name in SHELL_FOLDER_KEYS:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_name) as key:
+                value, _kind = winreg.QueryValueEx(key, name)
+        except OSError:
+            continue
+        if value:
+            return Path(os.path.expandvars(str(value)))
+    return None
+
+
 def cache_root() -> Path:
-    """Where downloads and logs live. Inside the user profile on Windows."""
+    """Tiny per-user state the app keeps for itself."""
     override = os.environ.get("KINDLING_CACHE")
     if override:
         return Path(override)
     if sys.platform == "win32":
-        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+        base = (_shell_folder("Local AppData")
+                or os.environ.get("LOCALAPPDATA")
+                or Path.home() / "AppData" / "Local")
         return Path(base) / "kindling"
-    base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    base = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
     return Path(base) / "kindling"
 
 
 def download_dir() -> Path:
     """Where a downloaded file belongs: the user's Downloads folder.
 
-    That is what "download something in Windows" means, so the image the user
-    picked up with the app sits next to everything else they downloaded, not in
-    a hidden application folder.  The real folder can be moved, so ask Windows
-    for it before falling back to the usual place.
+    That is what "download something in Windows" means, so the image sits next
+    to everything else the user downloaded instead of in a hidden application
+    folder.  Read from HKCU, so a relocated Downloads folder is respected.
     """
-    if sys.platform == "win32":
-        try:
-            import winreg
-
-            key = winreg.OpenKey(
-                winreg.HKEY_CURRENT_USER,
-                r"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders")
-            value, _kind = winreg.QueryValueEx(
-                key, "{374DE290-123F-4565-9164-39C4925E467B}")
-            if value:
-                return Path(os.path.expandvars(value))
-        except (OSError, ImportError, ValueError):
-            pass
-    return Path.home() / "Downloads"
+    return (_shell_folder(DOWNLOADS_GUID)
+            or _shell_folder("Downloads")
+            or Path.home() / "Downloads")
 
 
 # Kept for anything that still asks for the image folder: it is Downloads now.
