@@ -13,7 +13,7 @@ if defined PY goto run
 
 :offer
 echo.
-echo   Python 3.10 or newer is needed, and was not found on this PC.
+echo   A usable Python 3.10 or newer (with tkinter) was not found on this PC.
 echo.
 set "ANSWER="
 set /p "ANSWER=   Install the latest Python now? [y/N] "
@@ -29,8 +29,13 @@ goto run
 
 :installed
 echo.
-echo   Python is installed, but this window still cannot see it.
-echo   Close this window and run start-kindling.cmd again.
+echo   Kindling still cannot start Python. Two likely reasons:
+echo.
+echo     - it was just installed and this window has not picked it up yet:
+echo       close this window and run start-kindling.cmd again;
+echo     - winget is missing or could not install it: get Python from
+echo       https://www.python.org/downloads/windows/ and tick
+echo       "Add python.exe to PATH".
 echo.
 pause
 endlocal & exit /b 1
@@ -41,6 +46,7 @@ echo   Nothing was installed and nothing was changed.
 echo   Python 3.10+ is available from https://www.python.org/downloads/windows/
 echo   (tick "Add python.exe to PATH" on the first screen).
 echo.
+pause
 endlocal & exit /b 1
 
 :run
