@@ -308,7 +308,7 @@ def doctor() -> int:
     except OSError as exc:
         print(f"              cannot write there: {exc}")
         ok = False
-    image = acquire.image_dir() / releases.img_name()
+    image = acquire.download_dir() / releases.img_name()
     print(f"image       : {image} ({'present' if image.is_file() else 'not downloaded yet'})")
     writers = []
     for name, finder in (("Rufus", "find_rufus"), ("balenaEtcher", "find_etcher")):

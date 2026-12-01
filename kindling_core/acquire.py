@@ -60,8 +60,32 @@ def cache_root() -> Path:
     return Path(base) / "kindling"
 
 
-def image_dir() -> Path:
-    return cache_root() / "images"
+def download_dir() -> Path:
+    """Where a downloaded file belongs: the user's Downloads folder.
+
+    That is what "download something in Windows" means, so the image the user
+    picked up with the app sits next to everything else they downloaded, not in
+    a hidden application folder.  The real folder can be moved, so ask Windows
+    for it before falling back to the usual place.
+    """
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            key = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders")
+            value, _kind = winreg.QueryValueEx(
+                key, "{374DE290-123F-4565-9164-39C4925E467B}")
+            if value:
+                return Path(os.path.expandvars(value))
+        except (OSError, ImportError, ValueError):
+            pass
+    return Path.home() / "Downloads"
+
+
+# Kept for anything that still asks for the image folder: it is Downloads now.
+image_dir = download_dir
 
 
 def _open(url: str, *, timeout: float, headers: dict[str, str] | None = None,
@@ -390,7 +414,7 @@ def ensure_image(directory: Path | str | None = None,
                  cancel: Cancel = _never,
                  notes: Note = _noop_note) -> Path:
     """Return a verified, decompressed stock image, fetching it if needed."""
-    directory = Path(directory) if directory else image_dir()
+    directory = Path(directory) if directory else download_dir()
     directory.mkdir(parents=True, exist_ok=True)
     image = directory / releases.img_name(version)
     packed = directory / releases.bz2_name(version)

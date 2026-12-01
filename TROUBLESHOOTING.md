@@ -50,7 +50,7 @@ fallback, download the image yourself from <https://opnsense.org/download/>
 **"the downloaded file does not match the published checksum"**
 Something changed the bytes in transit (a captive portal, a broken proxy, a
 half-finished download). Delete the `.bz2` in the cache folder the app shows in
-the log — `%LOCALAPPDATA%\kindling\images` — and try again.
+the log — your Downloads folder — and try again.
 
 **"is the nano/serial/dvd build"**
 Only the **vga** image works; it is the full disk image for a normal PC. Others

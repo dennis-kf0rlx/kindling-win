@@ -36,7 +36,7 @@ def default_output(image: Path | None) -> Path:
 
 def suggested_image() -> Path | None:
     """The image already in the cache, if there is one."""
-    candidate = acquire.image_dir() / releases.img_name()
+    candidate = acquire.download_dir() / releases.img_name()
     return candidate if candidate.is_file() else None
 
 

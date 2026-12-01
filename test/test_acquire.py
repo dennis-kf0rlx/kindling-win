@@ -143,7 +143,8 @@ def test_ensure_image_reuses_a_local_image(tmp_path: Path, monkeypatch) -> None:
 
 def test_cache_root_follows_the_environment(tmp_path: Path) -> None:
     assert str(acquire.cache_root()).startswith(str(tmp_path))
-    assert acquire.image_dir() == acquire.cache_root() / "images"
+    assert acquire.cache_root() != acquire.download_dir()
+    assert acquire.download_dir().name.lower() == "downloads"
 
 
 # -- certificate trouble --------------------------------------------------
