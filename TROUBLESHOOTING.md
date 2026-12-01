@@ -17,6 +17,11 @@ ticked. On Linux, install `python3-tk`.
 **`python app\main.py --cli doctor`** tells you what this PC has: Python
 version, tkinter, free space, cached images and whether Rufus was found.
 
+**"start-kindling.cmd is not recognized as the name of a cmdlet…"**
+PowerShell will not run a program from the current folder by name. Type
+`.\start-kindling.cmd` instead, or double-click the file in Explorer, or run
+`python app\main.py`. (cmd.exe does not have this rule.)
+
 ## The download
 
 **"could not download the image"**

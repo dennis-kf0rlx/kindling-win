@@ -51,7 +51,9 @@ folder, the Desktop, a OneDrive folder. There is no installer.
 
 ## Step 2: start it
 
-Open the unzipped folder and double-click **`start-kindling.cmd`**.
+Open the unzipped folder and double-click **`start-kindling.cmd`**. (In a
+PowerShell window the name alone will not run — type `.\start-kindling.cmd`, or
+just run `python app\main.py`.)
 
 A window opens. If a black console window appears behind it, leave it there; it
 carries the messages.
