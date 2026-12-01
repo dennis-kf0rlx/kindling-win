@@ -108,10 +108,29 @@ def writer_from_path(path: Path | str) -> Writer:
 
 
 def launch(writer: Writer, image: Path) -> None:
-    """Start the writer with the image pre-selected. Never waits for it."""
+    """Start the writer with the image pre-selected. Never waits for it.
+
+    Rufus requires administrator rights for raw disk access, so it cannot be
+    started with CreateProcess (that fails with WinError 740).  Handing the
+    file to the shell instead lets Windows raise its own UAC prompt, which is
+    the same prompt the user would get by double-clicking Rufus.
+    """
     if not writer.path.is_file():
         raise FileNotFoundError(f"{writer.name} was not found at {writer.path}")
-    subprocess.Popen(writer.command(image), close_fds=True)
+    command = writer.command(image)
+    if sys.platform == "win32":
+        arguments = " ".join(f'"{part}"' for part in command[1:])
+        try:
+            os.startfile(str(writer.path), "open", arguments)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1223:  # user said no to UAC
+                raise PermissionError(
+                    "Windows asked whether Rufus may make changes and the "
+                    "answer was no. Try again and choose Yes - Rufus needs "
+                    "that permission to write a stick.") from exc
+            raise
+        return
+    subprocess.Popen(command, close_fds=True)
 
 
 def open_folder(path: Path) -> None:

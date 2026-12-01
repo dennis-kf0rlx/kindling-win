@@ -100,6 +100,11 @@ Choose a different output name; the stock image is never written to.
 
 ## The stick
 
+**Windows asks whether Rufus may make changes, and I said no.**
+Rufus needs administrator rights to write a stick, so Windows raises its usual
+prompt when the app starts it. Click **Open Rufus with this image** again and
+answer **Yes**; declining only means Rufus never starts.
+
 **Rufus is not found.**
 Download it from <https://rufus.ie/> (a single `.exe`, no installer). Run it,
 click **SELECT**, choose the `installer.img` the app built, pick the stick,

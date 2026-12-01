@@ -67,3 +67,20 @@ def test_a_chosen_file_becomes_a_writer(tmp_path: Path) -> None:
     etcher = tmp_path / "balenaEtcher-portable.exe"
     etcher.write_bytes(b"MZ")
     assert flash_assist.writer_from_path(etcher).name == "balenaEtcher"
+
+
+def test_windows_launch_goes_through_the_shell(monkeypatch, tmp_path: Path) -> None:
+    """Rufus needs admin: CreateProcess fails (WinError 740), the shell prompts."""
+    exe = tmp_path / "rufus-4.7.exe"
+    exe.write_bytes(b"MZ")
+    image = tmp_path / "installer.img"
+    image.write_bytes(b"x")
+    calls: list[tuple] = []
+
+    monkeypatch.setattr(flash_assist.sys, "platform", "win32")
+    monkeypatch.setattr(flash_assist.os, "startfile",
+                        lambda *args, **kwargs: calls.append(args), raising=False)
+    flash_assist.launch(flash_assist.Writer("Rufus", exe, ""), image)
+    assert calls, "os.startfile was not used"
+    assert str(exe) in calls[0]
+    assert "installer.img" in calls[0][-1]
