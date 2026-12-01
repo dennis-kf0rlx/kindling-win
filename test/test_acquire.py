@@ -144,3 +144,88 @@ def test_ensure_image_reuses_a_local_image(tmp_path: Path, monkeypatch) -> None:
 def test_cache_root_follows_the_environment(tmp_path: Path) -> None:
     assert str(acquire.cache_root()).startswith(str(tmp_path))
     assert acquire.image_dir() == acquire.cache_root() / "images"
+
+
+# -- certificate trouble --------------------------------------------------
+def _cert_error():
+    import ssl
+    import urllib.error
+
+    return urllib.error.URLError(
+        ssl.SSLCertVerificationError("unable to get local issuer certificate"))
+
+
+def test_certificate_problems_are_recognised() -> None:
+    assert acquire._is_certificate_problem(_cert_error())
+    assert not acquire._is_certificate_problem(
+        __import__("urllib.error", fromlist=["URLError"]).URLError("timed out"))
+
+
+def test_download_falls_back_to_curl(monkeypatch, tmp_path: Path) -> None:
+    payload = b"fetched by curl"
+    dest = tmp_path / "image.bin"
+
+    def refuse(*args, **kwargs):
+        raise _cert_error()
+
+    def fake_curl(url, path, timeout):
+        path.write_bytes(payload)
+        return True
+
+    monkeypatch.setattr(acquire, "_open", refuse)
+    monkeypatch.setattr(acquire, "_windows_store_context", lambda: None)
+    monkeypatch.setattr(acquire, "_run_curl_download", fake_curl)
+
+    assert acquire.download(["https://example.invalid/x"], dest) == dest
+    assert dest.read_bytes() == payload
+
+
+def test_download_retries_with_the_windows_store(monkeypatch, tmp_path: Path) -> None:
+    payload = b"trusted by the store"
+    dest = tmp_path / "image.bin"
+    monkeypatch.setattr(acquire, "_windows_store_context", lambda: "STORE")
+
+    class Reply:
+        status = 200
+        headers: dict = {}
+
+        def read(self, _n=-1):
+            nonlocal sent
+            if sent:
+                return b""
+            sent = True
+            return payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    sent = False
+
+    def opener(url, *, timeout, headers=None, context=None):
+        if context is None:
+            raise _cert_error()
+        return Reply()
+
+    monkeypatch.setattr(acquire, "_open", opener)
+    monkeypatch.setattr(acquire, "_run_curl_download",
+                        lambda *a: (_ for _ in ()).throw(AssertionError("curl used")))
+
+    acquire.download(["https://example.invalid/x"], dest)
+    assert dest.read_bytes() == payload
+
+
+def test_checksum_list_falls_back_to_curl(monkeypatch) -> None:
+    text = "SHA256 (OPNsense-26.7-vga-amd64.img.bz2) = " + "a" * 64 + "\n"
+
+    def refuse(*args, **kwargs):
+        raise _cert_error()
+
+    monkeypatch.setattr(acquire, "_open", refuse)
+    monkeypatch.setattr(acquire, "_windows_store_context", lambda: None)
+    monkeypatch.setattr(acquire, "_run_curl_text", lambda url, timeout: text)
+
+    found = acquire.fetch_checksums("26.7")
+    assert found["OPNsense-26.7-vga-amd64.img.bz2"] == "a" * 64

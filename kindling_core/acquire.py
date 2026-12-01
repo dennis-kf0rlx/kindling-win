@@ -13,6 +13,9 @@ import bz2
 import hashlib
 import os
 import re
+import shutil
+import ssl
+import subprocess
 import sys
 import time
 import urllib.error
@@ -61,12 +64,83 @@ def image_dir() -> Path:
     return cache_root() / "images"
 
 
-def _open(url: str, *, timeout: float, headers: dict[str, str] | None = None):
+def _open(url: str, *, timeout: float, headers: dict[str, str] | None = None,
+          context: ssl.SSLContext | None = None):
     request = urllib.request.Request(url)
     request.add_header("User-Agent", USER_AGENT)
     for key, value in (headers or {}).items():
         request.add_header(key, value)
-    return urllib.request.urlopen(request, timeout=timeout)
+    if context is None:
+        return urllib.request.urlopen(request, timeout=timeout)
+    return urllib.request.urlopen(request, timeout=timeout, context=context)
+
+
+def _is_certificate_problem(exc: BaseException) -> bool:
+    """Did TLS fail because the chain could not be built?"""
+    reason = getattr(exc, "reason", exc)
+    text = str(reason).lower()
+    return (isinstance(reason, ssl.SSLCertVerificationError)
+            or "certificate verify failed" in text
+            or "certificate_verify_failed" in text)
+
+
+def _windows_store_context() -> ssl.SSLContext | None:
+    """A context with every certificate from the Windows store loaded by hand.
+
+    Python normally reads the store itself; when a machine's store contains an
+    unusual root (a filtering proxy, say) loading it explicitly can help.  On
+    other platforms there is nothing to add.
+    """
+    if sys.platform != "win32":
+        return None
+    context = ssl.create_default_context()
+    try:
+        pem: list[str] = []
+        for store in ("ROOT", "CA"):
+            for der, kind, _trust in ssl.enum_certificates(store):
+                if kind == "x509":
+                    pem.append(ssl.DER_cert_to_PEM_cert(der))
+        if pem:
+            context.load_verify_locations(cadata="".join(pem))
+        return context
+    except (AttributeError, OSError, ssl.SSLError, ValueError):
+        return None
+
+
+def _curl() -> str | None:
+    """Windows' own curl: it uses the Windows certificate store and can fetch a
+    missing intermediate certificate the way a browser would."""
+    found = shutil.which("curl.exe") or shutil.which("curl")
+    return found
+
+
+def _run_curl_text(url: str, timeout: float) -> str | None:
+    curl = _curl()
+    if not curl:
+        return None
+    try:
+        result = subprocess.run(
+            [curl, "-fsSL", "--max-time", str(int(timeout)), url],
+            capture_output=True, timeout=timeout + 15)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.decode("utf-8", "replace")
+
+
+def _run_curl_download(url: str, dest: Path, timeout: float) -> bool:
+    curl = _curl()
+    if not curl:
+        return False
+    try:
+        result = subprocess.run(
+            [curl, "-fsSL", "--retry", "2", "--max-time", str(int(timeout)),
+             "-o", str(dest), url],
+            timeout=None)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0 and dest.is_file()
 
 
 def fetch_checksums(version: str = releases.VERSION, *,
@@ -81,9 +155,24 @@ def fetch_checksums(version: str = releases.VERSION, *,
             with _open(url, timeout=timeout) as response:
                 text = response.read().decode("utf-8", "replace")
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            last = exc
-            notes("warn", f"checksum list unavailable from {host}: {exc}")
-            continue
+            text = ""
+            if _is_certificate_problem(exc):
+                notes("warn", "the certificate check failed; trying the Windows "
+                              "certificate store")
+                context = _windows_store_context()
+                if context is not None:
+                    try:
+                        with _open(url, timeout=timeout, context=context) as response:
+                            text = response.read().decode("utf-8", "replace")
+                    except (urllib.error.URLError, TimeoutError, OSError):
+                        text = ""
+                if not text:
+                    notes("warn", "still failing; using Windows' own curl for this")
+                    text = _run_curl_text(url, timeout) or ""
+            if not text:
+                last = exc
+                notes("warn", f"checksum list unavailable from {host}: {exc}")
+                continue
         checksums = parse_checksums(text)
         if checksums:
             notes("ok", f"checksum list from {host}")
@@ -127,13 +216,49 @@ def sha256_file(path: Path | str, *, progress: Progress = _noop_progress,
     return digest.hexdigest()
 
 
+def _stream_to_part(url: str, part: Path, *, started: int, timeout: float,
+                    progress: Progress, cancel: Cancel, notes: Note,
+                    context: ssl.SSLContext | None = None) -> None:
+    """Copy one URL into `part`, resuming at `started` bytes."""
+    headers = {"Range": f"bytes={started}-"} if started else {}
+    with _open(url, timeout=timeout, headers=headers, context=context) as response:
+        status = getattr(response, "status", 200)
+        if started and status != 206:
+            notes("warn", "server ignored the resume request; starting over")
+            started = 0
+            part.unlink(missing_ok=True)
+        length = response.headers.get("Content-Length")
+        total = int(length) + started if length and length.isdigit() else 0
+        notes("info", f"downloading {url}")
+        written = started
+        mode = "ab" if started else "wb"
+        with open(part, mode) as handle:
+            while True:
+                chunk = response.read(BLOCK)
+                if not chunk:
+                    break
+                handle.write(chunk)
+                written += len(chunk)
+                progress(written, total, part.name)
+                if cancel():
+                    raise Cancelled()
+        if total and written < total:
+            raise AcquireError(f"stopped after {written} of {total} bytes")
+
+
 def download(urls: Iterable[str], dest: Path | str, *,
              progress: Progress = _noop_progress,
              cancel: Cancel = _never,
              notes: Note = _noop_note,
              expected: str | None = None,
              timeout: float = 60.0) -> Path:
-    """Download to `dest`, resuming a `.part` file when one is there."""
+    """Download to `dest`, resuming a `.part` file when one is there.
+
+    TLS goes through Python first.  If the chain cannot be built -- an
+    interception proxy, or an intermediate certificate Python cannot fetch --
+    the store is loaded explicitly and then Windows' own curl is used, because
+    it builds the chain the way a browser does.
+    """
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
@@ -147,48 +272,52 @@ def download(urls: Iterable[str], dest: Path | str, *,
             return dest
 
     for url in urls:
+        finished = False
         for attempt in (1, 2):
             if cancel():
                 raise Cancelled()
             started = part.stat().st_size if part.exists() else 0
-            headers = {"Range": f"bytes={started}-"} if started else {}
             try:
-                with _open(url, timeout=timeout, headers=headers) as response:
-                    status = getattr(response, "status", 200)
-                    if started and status != 206:
-                        notes("warn", "server ignored the resume request; starting over")
-                        started = 0
-                        part.unlink(missing_ok=True)
-                    length = response.headers.get("Content-Length")
-                    total = int(length) + started if length and length.isdigit() else 0
-                    notes("info", f"downloading {url}")
-                    written = started
-                    mode = "ab" if started else "wb"
-                    with open(part, mode) as handle:
-                        while True:
-                            chunk = response.read(BLOCK)
-                            if not chunk:
-                                break
-                            handle.write(chunk)
-                            written += len(chunk)
-                            progress(written, total, dest.name)
-                            if cancel():
-                                raise Cancelled()
-                    if total and written < total:
-                        raise AcquireError(
-                            f"stopped after {written} of {total} bytes")
+                _stream_to_part(url, part, started=started, timeout=timeout,
+                                progress=progress, cancel=cancel, notes=notes)
+                finished = True
+                break
             except Cancelled:
                 raise
             except (urllib.error.URLError, TimeoutError, OSError,
                     AcquireError) as exc:
+                if _is_certificate_problem(exc):
+                    notes("warn", "the certificate check failed; trying the "
+                                  "Windows certificate store")
+                    context = _windows_store_context()
+                    if context is not None:
+                        try:
+                            _stream_to_part(
+                                url, part, started=started, timeout=timeout,
+                                progress=progress, cancel=cancel, notes=notes,
+                                context=context)
+                            finished = True
+                            break
+                        except Cancelled:
+                            raise
+                        except (urllib.error.URLError, TimeoutError, OSError,
+                                AcquireError):
+                            pass
+                    if not finished:
+                        notes("warn", "still failing; downloading with Windows' "
+                                      "own curl instead")
+                        part.unlink(missing_ok=True)
+                        if _run_curl_download(url, part, timeout):
+                            notes("ok", "the download finished with curl")
+                            finished = True
+                            break
                 failures.append(f"{url}: {exc}")
                 notes("warn", f"download problem ({exc}); retrying")
                 time.sleep(1.5 * attempt)
                 continue
+        if finished:
             break
-        else:
-            continue
-        break
+        continue
     else:
         raise AcquireError("could not download the image: " + "; ".join(failures[-3:]))
 

@@ -32,6 +32,15 @@ PowerShell will not run a program from the current folder by name. Type
 
 ## The download
 
+**"certificate verify failed: unable to get local issuer certificate"**
+TLS fell over while fetching the checksum list or the image. The app handles
+this in layers: it retries with every certificate in the Windows store loaded
+explicitly, then downloads with Windows' own `curl.exe`, which builds the chain
+the way a browser does (including fetching a missing intermediate certificate).
+If all three fail, the PC itself cannot verify `opnsense.org`: check the date
+and time are right (a wrong clock breaks TLS), run Windows Update, or download
+the image on another machine and use **Choose a file**.
+
 **"could not download the image"**
 The app tries OPNsense's package server first, then three mirrors. Check that
 the PC is online and not behind a proxy that blocks large HTTPS downloads. As a
