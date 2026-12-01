@@ -8,10 +8,9 @@ include those when reporting a bug, they are not shown by default.
 ## Python
 
 **The settings screen shows an address I did not type.**
-The window remembers your last settings in
-`%LOCALAPPDATA%\kindling\state.json` (so a second stick does not need the same
-answers again). **Reset to defaults** on that screen puts it back to
-`192.168.1.1`, or delete that file.
+It should not: settings are not remembered between runs, every start begins at
+`192.168.1.1`. If it does, an old `%LOCALAPPDATA%\kindling\state.json` is being
+read — delete it and tell me.
 
 **The launcher asks "Install the latest Python now? [y/N]"**
 Answer `y`: it runs `winget install` for the latest Python and then starts

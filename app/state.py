@@ -78,8 +78,8 @@ class WizardState:
             last_manifest=str(raw.get("last_manifest") or ""),
             writer=str(raw.get("writer") or ""),
         )
-        if isinstance(raw.get("profile"), dict):
-            state.profile = raw["profile"]
+        # Settings are deliberately not remembered: every run starts from the
+        # defaults, so nobody is greeted by an address they typed last month.
         if state.image is None or not state.image.is_file():
             state.image = suggested_image()
         return state
@@ -88,7 +88,6 @@ class WizardState:
         data = {
             "image": str(self.image) if self.image else "",
             "output": str(self.output) if self.output else "",
-            "profile": self.profile,
             "last_hash": self.last_hash,
             "last_manifest": self.last_manifest,
             "writer": self.writer,

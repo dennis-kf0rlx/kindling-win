@@ -28,7 +28,8 @@ def test_round_trip(tmp_path: Path) -> None:
     assert loaded.image == tmp_path / "in.img"
     assert loaded.output == tmp_path / "out.img"
     assert loaded.last_hash == "abc"
-    assert loaded.profile["lan"]["ip"] == "10.0.0.1"
+    # settings are not remembered between runs
+    assert loaded.profile["lan"]["ip"] == "192.168.1.1"
 
 
 def test_missing_state_falls_back_to_defaults() -> None:
