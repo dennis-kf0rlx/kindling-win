@@ -59,7 +59,7 @@ class SettingsPage(Page):
 
         lan = ttk.LabelFrame(container, text="Your network (LAN)", padding=12)
         lan.grid(row=0, column=0, sticky="nwe", padx=(0, 8))
-        self.lan_ip = fields.Field(lan, "Firewall address", "e.g. 192.168.77.1",
+        self.lan_ip = fields.Field(lan, "Firewall address", "e.g. 192.168.1.1",
                                    on_change=self.lan_changed)
         self.lan_ip.pack(fill="x")
         # Typing updates the range as you go; leaving the field or pressing

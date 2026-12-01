@@ -75,9 +75,13 @@ tells you where to get it.
   version out of the image and says so: a different OPNsense release is allowed
   but flagged as untested, and a file that is not an OPNsense image at all is
   refused there rather than failing later.
-- On the settings screen, set the **firewall address** — for example
-  `192.168.77.1`. The handed-out address range fills in by itself. Everything
-  else has a sensible default; the advanced panel is there if you need it.
+- On the settings screen, check the **firewall address**. It starts at
+  `192.168.1.1`, which is both OPNsense's own default and what most home
+  routers use, so if you are replacing one it is probably already right. The
+  handed-out range fills in by itself. Everything else has a sensible default;
+  the advanced panel is there if you need it.
+  If your *current* router also sits on `192.168.1.1`, either unplug it while
+  you set this one up or give the firewall a different address here.
 - Click **Next: build**. It takes a few seconds. The window shows the steps and
   finishes with the SHA-256 of the file it made.
 

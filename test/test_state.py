@@ -33,7 +33,7 @@ def test_round_trip(tmp_path: Path) -> None:
 
 def test_missing_state_falls_back_to_defaults() -> None:
     loaded = state_mod.WizardState.load()
-    assert loaded.profile["lan"]["ip"] == "192.168.77.1"
+    assert loaded.profile["lan"]["ip"] == "192.168.1.1"
     assert loaded.image is None or loaded.image.is_file()
 
 

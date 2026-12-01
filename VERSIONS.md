@@ -39,7 +39,11 @@ plus a row here and an acceptance run (below).
       65fa63cb7285e83bc7e394d796b5c4e3b3d689d44d6c158688e3ced6a01297a8
 
   produced by kindling from the pristine official download, and reproduced from
-  a Windows 11 VM. Checking it needs exactly that download (2,642,520,064
+  a Windows 11 VM. It is the image for the profile shipped in
+  `kindling_core/assets/deploy.json` (LAN `192.168.77.1`), which is also what
+  `--cli build` uses by default. The window starts from `192.168.1.1`
+  (OPNsense's own default LAN), so a GUI build with untouched settings is a
+  different - equally valid - image. Checking it needs exactly that download (2,642,520,064
   bytes); `--cli download` fetches it:
 
       python app/main.py --cli download

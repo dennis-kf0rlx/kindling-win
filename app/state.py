@@ -34,6 +34,22 @@ def default_output(image: Path | None) -> Path:
     return candidate
 
 
+def default_profile() -> dict:
+    """The settings the window starts from.
+
+    OPNsense's own default LAN is 192.168.1.1 with DHCP 192.168.1.100-199,
+    and that is also what most home routers use, so the screen starts where a
+    person's network probably already is. The vendored assets/deploy.json is
+    left untouched: it is the reference profile the image hash is checked
+    against.
+    """
+    profile = profile_mod.defaults()
+    profile["lan"] = {"ip": "192.168.1.1", "subnet": 24,
+                      "dhcp_start": "192.168.1.100",
+                      "dhcp_end": "192.168.1.199"}
+    return profile
+
+
 def suggested_image() -> Path | None:
     """The image already in the cache, if there is one."""
     candidate = acquire.download_dir() / releases.img_name()
@@ -43,7 +59,7 @@ def suggested_image() -> Path | None:
 @dataclass
 class WizardState:
     image: Path | None = None
-    profile: dict[str, Any] = field(default_factory=profile_mod.defaults)
+    profile: dict[str, Any] = field(default_factory=default_profile)
     output: Path | None = None
     last_hash: str = ""
     last_manifest: str = ""
@@ -85,4 +101,4 @@ class WizardState:
             pass  # remembering is a convenience, never a reason to fail
 
     def reset_profile(self) -> None:
-        self.profile = profile_mod.defaults()
+        self.profile = default_profile()
