@@ -1,0 +1,19 @@
+{
+  "target_disk": "auto",
+  "wan": {
+    "mode": "dhcp",
+    "ip": "",
+    "subnet": 24,
+    "gateway": ""
+  },
+  "lan": {
+    "ip": "192.168.77.1",
+    "subnet": 24,
+    "dhcp_start": "192.168.77.100",
+    "dhcp_end": "192.168.77.199"
+  },
+  "system": {
+    "hostname": "opnsense",
+    "domain": "internal"
+  }
+}

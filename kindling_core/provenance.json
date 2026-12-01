@@ -1,0 +1,44 @@
+{
+  "upstream": "https://github.com/dennis-kf0rlx/kindling",
+  "commit": "3da318d",
+  "commit_subject": "Say who wrote it, and document the stock-image test results",
+  "synced": "2026-11-30",
+  "license": "MIT",
+  "files": {
+    "kindling_core/fat32.py": {
+      "upstream_path": "build/fat32.py",
+      "sha256": "5988a351fb00f4e530235965dff7ce4f7ed257b29286eb8efedb87f2f3d07acb"
+    },
+    "kindling_core/ufs2.py": {
+      "upstream_path": "build/ufs2.py",
+      "sha256": "064aa7607fa7d19f12c0415518821993cce63b11a0b8d2deee35dc0547989b9b"
+    },
+    "kindling_core/assets/install.sh": {
+      "upstream_path": "assets/install.sh",
+      "sha256": "77c47140b517784e9e07059cfafad8c64444a6892a4d379ed7f6810f8ee13c39"
+    },
+    "kindling_core/assets/apply-deploy.py": {
+      "upstream_path": "assets/apply-deploy.py",
+      "sha256": "583a36b68316fab491417ff2f3141644e9afa955afbf446f9020aa602ac094ac"
+    },
+    "kindling_core/assets/deploy.schema.json": {
+      "upstream_path": "assets/deploy.schema.json",
+      "sha256": "110d794d2b0e1d56989d7d28aa7b3545a1c4d834e44a7d876aa15c6b3959b884"
+    },
+    "kindling_core/assets/deploy.json": {
+      "upstream_path": "assets/deploy.json",
+      "sha256": "995035f7bde2a458947440b09106f012e0c2c283f8d2949ddc71bcc1d3c5a513"
+    }
+  },
+  "derived": {
+    "kindling_core/builder.py": {
+      "upstream_path": "build/make_installer.py",
+      "upstream_sha256": "337aee29dd9fcde597dad0ae4df49563061e21b8d56df3fdaec2c479426e2b51",
+      "note": "same patch steps; prints replaced by callbacks, prebuilt-image and overwrite guards, profile sidecar added"
+    },
+    "kindling_core/profile.py": {
+      "upstream_path": "assets/apply-deploy.py",
+      "note": "loads the vendored apply-deploy.py by path so validation is identical"
+    }
+  }
+}

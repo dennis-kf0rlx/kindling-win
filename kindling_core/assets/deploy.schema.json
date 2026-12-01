@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kindling/deploy.schema.json",
+  "title": "OPNsense deployment profile",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "target_disk": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Target disk name (e.g. ada0, nda0, vtbd0) or 'auto'."
+    },
+    "shutdown": {
+      "enum": [
+        "halt",
+        "reboot"
+      ],
+      "default": "halt"
+    },
+    "interfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional. Omit to let the installer pick (built-in WAN, USB LAN). Only wan and lan are set here; extra ports are configured later in the GUI.",
+      "properties": {
+        "wan": {
+          "$ref": "#/$defs/device"
+        },
+        "lan": {
+          "$ref": "#/$defs/device"
+        }
+      }
+    },
+    "wan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "dhcp",
+            "static"
+          ]
+        },
+        "ip": {
+          "type": "string"
+        },
+        "subnet": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "gateway": {
+          "type": "string"
+        }
+      }
+    },
+    "lan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ip"
+      ],
+      "properties": {
+        "ip": {
+          "type": "string"
+        },
+        "subnet": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "dhcp_start": {
+          "type": "string"
+        },
+        "dhcp_end": {
+          "type": "string"
+        }
+      }
+    },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hostname": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "ssh_lan": {
+          "type": "boolean"
+        },
+        "ssh_pubkey": {
+          "type": "string"
+        },
+        "root_password_hash": {
+          "type": "string",
+          "pattern": "^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$",
+          "description": "Optional bcrypt hash for the root user ($2y$10$...), the format OPNsense stores in config.xml."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "device": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+$"
+    }
+  }
+}
