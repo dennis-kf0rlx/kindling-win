@@ -59,6 +59,13 @@ def test_refuses_to_overwrite_the_base(tmp_path: Path) -> None:
         builder.build(base, base, SAMPLE)
 
 
+def test_checking_a_file_does_not_trip_the_overwrite_guard(tmp_path: Path) -> None:
+    base = _dummy_base(tmp_path)
+    with pytest.raises(BuildError) as info:
+        builder.build(base, base, SAMPLE, verify_only=True)
+    assert "overwrite" not in str(info.value)
+
+
 def test_refuses_to_replace_an_existing_output(tmp_path: Path) -> None:
     out = tmp_path / "installer.img"
     out.write_bytes(b"old build")

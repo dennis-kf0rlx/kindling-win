@@ -49,7 +49,8 @@ class StartPage(Page):
             text = (f"No OPNsense image yet. kindling can download "
                     f"{releases.VERSION} ({releases.bz2_name()}, about 470 MB) "
                     f"for you on the next screen.")
-        ttk.Label(box, text=text, foreground="#24292f").pack(anchor="w")
+        ttk.Label(box, text=text, foreground="#24292f", wraplength=840,
+                  justify="left").pack(anchor="w")
 
     # -- choices ----------------------------------------------------------
     def _build_new(self) -> None:

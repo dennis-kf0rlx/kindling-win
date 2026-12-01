@@ -24,17 +24,26 @@ plus a row here and an acceptance run (below).
   and on Windows (CI, Python 3.12). They cover the profile validator, the
   download/resume/checksum paths, the `bz2` unpacker, the builder's guards, the
   worker thread, the flash hand-off and both repository guards.
-- **The builder is the same code that produced the reference image.** kindling
-  3da318d built `installer.img` from the official 26.7 vga download and got
+- **The builder is byte-identical to kindling's.** Built the same stock image
+  with kindling 3da318d's `build/make_installer.py` and with
+  `kindling_core/builder.py`; both produced
 
-      sha256 65fa63cb7285e83bc7e394d796b5c4e3b3d689d44d6c158688e3ced6a01297a8
+      sha256 90af562f74d1a1680fc62d8f6d561aac0693148848da756b1c244cec234cabab
 
-  identically on Linux and from a Windows 11 VM (the latter via
-  `tools/windows-bootstrap.ps1`). kindling-win carries that builder; the patch
-  offsets, payload bytes and manifest format are unchanged. Re-check on any
-  machine with a stock image present:
+  so the port changed no bytes (the refactor touched reporting and guards
+  only). The reference image for the project as a whole is
 
-      python tools/check_golden.py --base OPNsense-26.7-vga-amd64.img
+      65fa63cb7285e83bc7e394d796b5c4e3b3d689d44d6c158688e3ced6a01297a8
+
+  produced by kindling from the pristine official download, and reproduced from
+  a Windows 11 VM. Checking it needs exactly that download (2,642,520,064
+  bytes); `--cli download` fetches it:
+
+      python app/main.py --cli download
+      python tools/check_golden.py --base <cache>/images/OPNsense-26.7-vga-amd64.img
+
+  A copy that has been written to a stick and read back, or that already had an
+  EFI payload on it, gives a different (still correct) image and will not match.
 
 - **Repository guards** run in CI on every push: no compiled binaries, and no
   raw disk / elevation / download-and-execute patterns in the shipped code.

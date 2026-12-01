@@ -220,9 +220,10 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
     except ValueError as exc:
         raise BuildError(f"{deploy.name} is not valid JSON: {exc}") from None
 
-    if output.resolve() == base.resolve():
+    writing = not (dry_run or verify_only)
+    if writing and output.resolve() == base.resolve():
         raise BuildError("the output would overwrite the original image")
-    if output.exists() and not overwrite:
+    if writing and output.exists() and not overwrite:
         raise BuildError(f"{output} is already here; choose another name or "
                          f"let kindling replace it")
 
@@ -233,7 +234,7 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
             f"{base.name} is not an OPNsense disk image kindling understands "
             f"({exc}). Choose the .img file from the OPNsense 'vga' download.") from None
     try:
-        if LOADER_MARKER in rc_orig:
+        if not verify_only and LOADER_MARKER in rc_orig:
             raise BuildError(
                 f"{base.name} is already a kindling installer. Choose the "
                 f"original OPNsense download instead -- building from an "
@@ -253,11 +254,12 @@ def build(base: Path | str, output: Path | str, deploy: Path | str, *,
         hook_payload = pad(HOOK, hook.size, "10-install hook") if hook else b""
 
         notes("info", f"base image : {base.name}")
-        notes("info", f"/etc/rc    : {rc.size} bytes, original saved as {RC_BACKUP}")
-        if script is not None:
-            notes("info", f"stage-2    : {SCRIPT_PATH} ({script.size} bytes)")
-        if hook is not None:
-            notes("info", f"hook       : {HOOK_PATH} ({hook.size} bytes)")
+        if not verify_only:
+            notes("info", f"/etc/rc    : {rc.size} bytes, original saved as {RC_BACKUP}")
+            if script is not None:
+                notes("info", f"stage-2    : {SCRIPT_PATH} ({script.size} bytes)")
+            if hook is not None:
+                notes("info", f"hook       : {HOOK_PATH} ({hook.size} bytes)")
         notes("info", f"EFI part   : p{esp.index} at {esp.start:#x}")
 
         if verify_only:

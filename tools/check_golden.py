@@ -1,9 +1,14 @@
 """Check that a build on this machine produces the same image as the reference.
 
-The reference hash below was produced by the Linux build of kindling 3da318d
-from the official OPNsense 26.7 vga image, and reproduced by the Windows build.
-It is the acceptance test for kindling-win: same input, same profile, same
-bytes.
+The reference hash below was produced by kindling 3da318d from the official
+OPNsense 26.7 vga download, and reproduced by the Windows build. It is the
+acceptance test: same input, same profile, same bytes.
+
+The base must be *the exact* file from OPNsense's servers -- unpacked straight
+from ``OPNsense-26.7-vga-amd64.img.bz2``, 2,642,520,064 bytes. Any other copy
+(one that was written to a stick and read back, or that already had something
+put on its EFI partition) produces a different but equally valid image; the
+hash will not match. ``--cli download`` puts the right one in the cache.
 
     python tools/check_golden.py --base OPNsense-26.7-vga-amd64.img \
         --deploy assets/deploy.json

@@ -164,25 +164,25 @@ def run_gui(state) -> int:
             elif isinstance(message, events.Progress):
                 self._progress(message)
             elif isinstance(message, events.Done):
-                self._finish()
                 callback = self._callbacks[0]
+                self._finish()
                 if callback is not None:
                     try:
                         callback(message.result)
                     except Exception:  # noqa: BLE001 - never kill the window
                         self.log.append(events.FAIL, traceback.format_exc())
             elif isinstance(message, events.Failed):
+                callback = self._callbacks[1]
                 self._finish()
                 self.log.append(events.FAIL, message.message)
-                callback = self._callbacks[1]
                 if callback is not None:
                     callback(message.message)
                 else:
                     messagebox.showerror("That did not work", message.message)
             elif isinstance(message, events.Stopped):
+                callback = self._callbacks[2]
                 self._finish()
                 self.log.append(events.WARN, message.message)
-                callback = self._callbacks[2]
                 if callback is not None:
                     callback()
 
