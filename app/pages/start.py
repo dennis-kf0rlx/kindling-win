@@ -46,7 +46,7 @@ class StartPage(Page):
         ttk.Separator(box).pack(fill="x", pady=(4, 10))
         state = self.app.state
         if state.image and state.image.is_file():
-            text = f"Ready to use: {state.image}"
+            text = f"✓  Ready to use: {state.image}"
         else:
             text = (f"No OPNsense image yet. kindling can download "
                     f"{releases.VERSION} ({releases.bz2_name()}, about 470 MB) "

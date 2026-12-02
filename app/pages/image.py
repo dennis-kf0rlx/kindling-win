@@ -42,9 +42,8 @@ class ImagePage(Page):
                   "not needed.")))
         self.note.pack(fill="x", pady=(10, 0))
 
-        self.detail = self.autowrap(ttk.Label(body, text="",
-                                              foreground="#24292f",
-                                              wraplength=560, justify="left"))
+        self.detail = self.autowrap(ttk.Label(body, text="", wraplength=560,
+                                              justify="left"))
         self.detail.pack(fill="x", pady=(16, 0))
 
         nav = self.nav = ttk.Frame(self.app.nav)
@@ -117,7 +116,7 @@ class ImagePage(Page):
             self.show_version(self.image)
         else:
             self.status.configure(text="No OPNsense image chosen yet.")
-            self.detail.configure(text="")
+            self.detail.configure(text="", style="TLabel")
             self.next_button.state(["disabled"])
 
     def show_version(self, image) -> None:
@@ -128,19 +127,20 @@ class ImagePage(Page):
                 f"kindling writes installer.img next to it.")
         if info.usable and info.version == releases.VERSION:
             self.detail.configure(
-                foreground="#1a7f37",
-                text=f"OPNsense {info.version} ({info.arch or '?'}) — the version "
-                     f"this build is tested on.\n{base}")
+                style="Good.TLabel",
+                text=f"✓  OPNsense {info.version} ({info.arch or '?'}) found — "
+                     f"ready to build.\n{base}")
         elif info.usable:
             self.detail.configure(
-                foreground="#9a6700",
-                text=f"OPNsense {info.version} ({info.arch or '?'}) — kindling is "
-                     f"tested on {releases.VERSION}. This one may work, but it is "
-                     f"untested; the image it makes is not the reference one.\n{base}")
+                style="Warn.TLabel",
+                text=f"⚠  OPNsense {info.version} ({info.arch or '?'}) — kindling "
+                     f"is tested on {releases.VERSION}. This one may work, but it "
+                     f"is untested; the image it makes is not the reference "
+                     f"one.\n{base}")
         else:
             self.detail.configure(
-                foreground="#cf222e",
-                text=f"This does not look like an OPNsense disk image "
+                style="Fail.TLabel",
+                text=f"✗  This does not look like an OPNsense disk image "
                      f"({info.error}). Pick the .img from the OPNsense 'vga' "
                      f"download.")
             self.next_button.state(["disabled"])

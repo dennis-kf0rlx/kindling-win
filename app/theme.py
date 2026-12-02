@@ -58,6 +58,12 @@ def apply(root: tk.Misc) -> ttk.Style:
     style.configure(".", background=BG, foreground=TEXT, font=(FONT, SIZE))
     style.configure("TFrame", background=BG)
     style.configure("TLabel", background=BG, foreground=TEXT)
+    style.configure("Good.TLabel", background="#e8f7ee", foreground="#0f6b32",
+                    font=(FONT, SIZE, "bold"), padding=(10, 8))
+    style.configure("Warn.TLabel", background="#fff6e5", foreground="#8a5a00",
+                    padding=(10, 8))
+    style.configure("Fail.TLabel", background="#fdecec", foreground=FAIL,
+                    padding=(10, 8))
     style.configure("Muted.TLabel", background=BG, foreground=MUTED)
     style.configure("Card.TFrame", background=SURFACE)
     style.configure("Card.TLabel", background=SURFACE)

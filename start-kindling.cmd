@@ -50,6 +50,14 @@ pause
 endlocal & exit /b 1
 
 :run
+rem Run the window with pythonw, so Windows does not leave a console window
+rem behind it. If only python.exe is there, fall back to it (with the console).
+set "PYW=%PY:python.exe=pythonw.exe%"
+if not exist "%PYW%" set "PYW="
+if defined PYW (
+  start "" "%PYW%" "%APP%" %*
+  endlocal & exit /b 0
+)
 "%PY%" "%APP%" %*
 set "RC=%errorlevel%"
 if not "%RC%"=="0" pause

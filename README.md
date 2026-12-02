@@ -88,8 +88,10 @@ install it is `%LOCALAPPDATA%\Programs\kindling-win`). (In a
 PowerShell window the name alone will not run — type `.\start-kindling.cmd`, or
 just run `python app\main.py`.)
 
-A window opens. If a black console window appears behind it, leave it there; it
-carries the messages.
+A window opens, and nothing else: the launcher hands off to `pythonw.exe`, so no
+console window is left behind. If the app ever fails to start, run
+`start-kindling.cmd` from a Command Prompt and the console stays open with the
+reason.
 
 If Python is missing, the launcher asks *"Install the latest Python now?
 [y/N]"*. `y` installs it with winget and carries on; `n` changes nothing and

@@ -85,9 +85,26 @@ if "%RC%"=="unpack" echo   The archive could not be unpacked. No files were chan
 if "%RC%"=="copy" echo   The files could not be moved to %TARGET%
 if "%RC%"=="copy" echo   Close any window that has that folder open and run this again.
 
+rem The shortcut points straight at pythonw.exe when there is one, so a
+rem double-click never flashes a console window; start-kindling.cmd stays as
+rem the fallback because it can install Python when it is missing.
+set "PYW="
+for %%D in (
+  "%LOCALAPPDATA%\Programs\Python\Python313\pythonw.exe"
+  "%LOCALAPPDATA%\Programs\Python\Python312\pythonw.exe"
+  "%LOCALAPPDATA%\Programs\Python\Python311\pythonw.exe"
+  "%ProgramFiles%\Python313\pythonw.exe"
+  "%ProgramFiles%\Python312\pythonw.exe"
+  "%ProgramFiles%\Python311\pythonw.exe"
+) do if not defined PYW if exist "%%~D" set "PYW=%%~D"
+if not defined PYW where pythonw.exe >nul 2>nul
+if not defined PYW if not errorlevel 1 for /f "delims=" %%P in ('where pythonw.exe') do if not defined PYW set "PYW=%%P"
+
 set "SHORTCUT="
-if not defined RC powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop');$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%TARGET%\start-kindling.cmd';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
-if not defined RC if errorlevel 1 set "SHORTCUT=1"
+if not defined RC if defined PYW powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop');$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%PYW%';$s.Arguments='app\main.py';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
+if not defined RC if defined PYW if errorlevel 1 set "SHORTCUT=1"
+if not defined RC if not defined PYW powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop');$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%TARGET%\start-kindling.cmd';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
+if not defined RC if not defined PYW if errorlevel 1 set "SHORTCUT=1"
 
 if defined RC echo.
 if defined RC echo   Nothing was installed. The other way works without curl:
