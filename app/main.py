@@ -176,11 +176,11 @@ def run_gui(state) -> int:
             screen_w = self.winfo_screenwidth()
             screen_h = self.winfo_screenheight()
             width = min(645, max(560, int(screen_w * 0.75) - 4))
-            height = min(800, max(560, int(screen_h * 0.88) - 4))
+            height = min(560, max(430, int(screen_h * 0.62) - 4))
             left = max(0, (screen_w - width) // 2)
             top = max(0, (screen_h - height) // 3)
             self.geometry(f"{width}x{height}+{left}+{top}")
-            self.minsize(min(560, width), min(500, height))
+            self.minsize(min(560, width), min(420, height))
 
         # -- pages --------------------------------------------------------
         def show(self, name: str) -> None:
