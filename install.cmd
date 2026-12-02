@@ -15,6 +15,11 @@ rem It needs no administrator rights, asks no questions, writes nothing outside
 rem your own profile, and starts nothing it downloaded. Read the rest of this
 rem file: it is the whole installer.
 rem
+rem This file is straight-line on purpose: no labels, no jumps, no multi-line
+rem blocks. raw.githubusercontent.com hands out LF line endings, and cmd.exe
+rem looks labels up by byte offset expecting CRLF, so labels go missing in
+rem LF-only batch files. Plain sequential code behaves the same either way.
+rem
 rem Optional arguments: install.cmd [folder] [branch]
 rem   folder  where to put it (default %LOCALAPPDATA%\Programs\kindling-win)
 rem   branch  which branch to fetch (default main)
@@ -22,101 +27,76 @@ setlocal EnableExtensions DisableDelayedExpansion
 
 set "REF=main"
 if not "%~2"=="" set "REF=%~2"
-set "URL=https://github.com/dennis-kf0rlx/kindling-win/archive/refs/heads/%REF%.zip"
 set "TARGET=%~1"
 if "%TARGET%"=="" set "TARGET=%LOCALAPPDATA%\Programs\kindling-win"
-set "STAGE=%TEMP%\kindling-win-stage-%RANDOM%%RANDOM%"
-set "ZIP=%TEMP%\kindling-win-%RANDOM%%RANDOM%.zip"
+set "URL=https://github.com/dennis-kf0rlx/kindling-win/archive/refs/heads/%REF%.zip"
+set "ZIP=%TEMP%\kindling-win-download.zip"
+set "STAGE=%TEMP%\kindling-win-stage"
+set "RC="
 
 echo.
 echo   kindling-win installer
 echo.
 
 where curl.exe >nul 2>nul
-if errorlevel 1 goto no_curl
+if errorlevel 1 if not defined RC set "RC=no-curl"
 where tar.exe >nul 2>nul
-if errorlevel 1 goto no_tar
+if errorlevel 1 if not defined RC set "RC=no-tar"
 
-echo   Downloading %REF% from GitHub.
-curl.exe -fsSL -o "%ZIP%" "%URL%"
-if errorlevel 1 goto download_failed
+if not defined RC echo   Downloading %REF% from GitHub.
+if not defined RC curl.exe -fsSL -o "%ZIP%" "%URL%"
+if not defined RC if errorlevel 1 set "RC=download"
 
 rem A blocked page, a captive portal or a truncated transfer is not an archive,
 rem and tar says so here rather than halfway through unpacking.
-tar.exe -tf "%ZIP%" >nul 2>nul
-if errorlevel 1 goto download_failed
+if not defined RC tar.exe -tf "%ZIP%" >nul 2>nul
+if not defined RC if errorlevel 1 set "RC=archive"
 
-echo   Unpacking.
-mkdir "%STAGE%" >nul 2>nul
-tar.exe -xf "%ZIP%" -C "%STAGE%"
-if errorlevel 1 goto unpack_failed
+if not defined RC if exist "%STAGE%" rmdir /s /q "%STAGE%"
+if not defined RC mkdir "%STAGE%"
+if not defined RC if errorlevel 1 set "RC=unpack"
+if not defined RC tar.exe -xf "%ZIP%" -C "%STAGE%"
+if not defined RC if errorlevel 1 set "RC=unpack"
 
 set "SRC=%STAGE%\kindling-win-%REF%"
-if not exist "%SRC%\app\main.py" goto unpack_failed
+if not defined RC if not exist "%SRC%\app\main.py" set "RC=unpack"
 
-if exist "%TARGET%\app\main.py" (
-  echo   Replacing the copy already in %TARGET%
-  rmdir /s /q "%TARGET%"
-)
-mkdir "%TARGET%" >nul 2>nul
-robocopy "%SRC%" "%TARGET%" /E /MOVE /NFL /NDL /NJH /NJS >nul
-if errorlevel 8 goto copy_failed
+if not defined RC if exist "%TARGET%\app\main.py" echo   Replacing the copy already in %TARGET%
+if not defined RC if exist "%TARGET%\app\main.py" rmdir /s /q "%TARGET%"
+if not defined RC mkdir "%TARGET%"
+if not defined RC if errorlevel 1 set "RC=copy"
+if not defined RC robocopy "%SRC%" "%TARGET%" /E /MOVE /NFL /NDL /NJH /NJS >nul
+if not defined RC if errorlevel 8 set "RC=copy"
 
 rmdir /s /q "%STAGE%" >nul 2>nul
 del /q "%ZIP%" >nul 2>nul
 
-echo.
-echo   Installed in %TARGET%
-echo.
-echo   Start it with:
-echo     "%TARGET%\start-kindling.cmd"
-echo.
-endlocal & exit /b 0
+if defined RC echo.
+if "%RC%"=="no-curl" echo   curl.exe was not found on this PC. It ships with Windows 10
+if "%RC%"=="no-curl" echo   (1803 and newer) and Windows 11.
+if "%RC%"=="no-tar" echo   tar.exe was not found on this PC. It ships with Windows 10
+if "%RC%"=="no-tar" echo   (1803 and newer) and Windows 11, and it unpacks the download.
+if "%RC%"=="download" echo   The download from GitHub did not arrive.
+if "%RC%"=="download" echo   Check the connection and try again. A proxy or a firewall on
+if "%RC%"=="download" echo   this network can block github.com.
+if "%RC%"=="archive" echo   The download was not an archive: something on the network
+if "%RC%"=="archive" echo   rewrote it. No files were changed.
+if "%RC%"=="unpack" echo   The archive could not be unpacked. No files were changed.
+if "%RC%"=="copy" echo   The files could not be moved to %TARGET%
+if "%RC%"=="copy" echo   Close any window that has that folder open and run this again.
 
-:no_curl
-echo   curl.exe was not found on this PC.
-echo.
-echo   curl.exe is part of Windows 10 (1803 and newer) and Windows 11. If it is
-echo   missing, use the ZIP download instead: on GitHub click Code, then
-echo   Download ZIP, and extract it where you want it.
-goto failed
+if defined RC echo.
+if defined RC echo   Nothing was installed. The other way works without curl:
+if defined RC echo   on GitHub click Code, then Download ZIP, and extract that.
+if defined RC pause
+if defined RC set "EXITCODE=1"
+if not defined RC set "EXITCODE=0"
 
-:no_tar
-echo   tar.exe was not found on this PC.
-echo.
-echo   tar.exe is part of Windows 10 (1803 and newer) and Windows 11 and is what
-echo   unpacks the download. Use the ZIP download instead: on GitHub click Code,
-echo   then Download ZIP, and extract it where you want it.
-goto failed
+if not defined RC echo.
+if not defined RC echo   Installed in %TARGET%
+if not defined RC echo.
+if not defined RC echo   Start it with:
+if not defined RC echo     "%TARGET%\start-kindling.cmd"
+if not defined RC echo.
 
-:download_failed
-echo   The download from GitHub did not arrive, or it was not the archive.
-echo.
-echo   Check the connection and try again. A proxy or a firewall on this network
-echo   can block github.com; in that case use the ZIP download: on GitHub click
-echo   Code, then Download ZIP.
-del /q "%ZIP%" >nul 2>nul
-goto failed
-
-:unpack_failed
-echo   The archive downloaded but could not be unpacked.
-echo.
-echo   Delete this file and use the ZIP download instead: on GitHub click Code,
-echo   then Download ZIP, and extract it where you want it.
-rmdir /s /q "%STAGE%" >nul 2>nul
-del /q "%ZIP%" >nul 2>nul
-goto failed
-
-:copy_failed
-echo   The files could not be moved to %TARGET%
-echo.
-echo   Nothing is running from there; close any window that has that folder
-echo   open and run this installer again.
-rmdir /s /q "%STAGE%" >nul 2>nul
-del /q "%ZIP%" >nul 2>nul
-goto failed
-
-:failed
-echo.
-pause
-endlocal & exit /b 1
+endlocal & exit /b %EXITCODE%

@@ -104,6 +104,16 @@ def test_the_installer_is_quiet_under_the_lint(defender_lint) -> None:
     assert defender_lint.scan_text(_installer_text()) == []
 
 
+def test_the_installer_has_no_labels_to_lose() -> None:
+    # cmd.exe looks labels up by byte offset and misses them in LF-only batch
+    # files; raw.githubusercontent.com serves LF, so the installer is
+    # straight-line on purpose.
+    text = _installer_text().lower()
+    assert "goto" not in text
+    for line in text.splitlines():
+        assert not line.startswith(":"), line
+
+
 def test_the_installer_can_be_redirected(tmp_path: Path) -> None:
     # the target folder and branch are the only knobs, and both are documented
     text = _installer_text()

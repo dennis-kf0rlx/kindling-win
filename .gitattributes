@@ -3,7 +3,3 @@
 *.ps1 text eol=crlf
 *.sh text eol=lf
 
-# install.cmd is fetched with curl from raw.githubusercontent.com, which serves
-# the blob exactly as stored, without eol conversion. Store it with CRLF bytes
-# so the one-line install and the ZIP download hand cmd.exe the same file.
-install.cmd -text
