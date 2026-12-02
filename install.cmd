@@ -53,7 +53,7 @@ if not defined RC tar.exe -tf "%ZIP%" >nul 2>nul
 if not defined RC if errorlevel 1 set "RC=archive"
 
 if not defined RC if exist "%STAGE%" rmdir /s /q "%STAGE%"
-if not defined RC mkdir "%STAGE%"
+if not defined RC if not exist "%STAGE%" mkdir "%STAGE%"
 if not defined RC if errorlevel 1 set "RC=unpack"
 if not defined RC tar.exe -xf "%ZIP%" -C "%STAGE%"
 if not defined RC if errorlevel 1 set "RC=unpack"
@@ -64,8 +64,11 @@ if not defined RC if not exist "%SRC%\app\main.py" set "RC=unpack"
 set "UPGRADE="
 if not defined RC if exist "%TARGET%\app\main.py" set "UPGRADE=1"
 if not defined RC if defined UPGRADE echo   Updating the copy already in %TARGET%
-if not defined RC if not defined UPGRADE mkdir "%TARGET%"
-if not defined RC if not defined UPGRADE if errorlevel 1 set "RC=copy"
+rem Only create the folder when it is missing: a half-deleted install from an
+rem interrupted run still exists, and mkdir on an existing folder fails the
+rem whole install with "a subdirectory or file already exists".
+if not defined RC if not exist "%TARGET%" mkdir "%TARGET%"
+if not defined RC if not exist "%TARGET%" set "RC=copy"
 rem Copy over the top rather than replacing the folder: Windows locks the
 rem directory of a running program, so deleting it fails with "being used by
 rem another process" exactly when someone re-runs the installer to update.
@@ -86,7 +89,7 @@ if "%RC%"=="download" echo   this network can block github.com.
 if "%RC%"=="archive" echo   The download was not an archive: something on the network
 if "%RC%"=="archive" echo   rewrote it. No files were changed.
 if "%RC%"=="unpack" echo   The archive could not be unpacked. No files were changed.
-if "%RC%"=="copy" echo   The files could not be moved to %TARGET%
+if "%RC%"=="copy" echo   The files could not be copied to %TARGET%
 if "%RC%"=="copy" echo   Close any window that has that folder open and run this again.
 
 rem The shortcut points straight at pythonw.exe when there is one, so a
