@@ -46,6 +46,7 @@ class BuildPage(Page):
         self.folder_button.pack(side="left", padx=(10, 0))
         self.retry_button = ttk.Button(nav, text="Try again", command=self.start)
         self.next_button = ttk.Button(nav, text="Next: write the stick →",
+                                   style="Accent.TButton",
                                       command=lambda: self.go("flash"))
         self.next_button.pack(side="right")
 

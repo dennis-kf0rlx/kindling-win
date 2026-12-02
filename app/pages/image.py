@@ -50,6 +50,7 @@ class ImagePage(Page):
         ttk.Button(nav, text="Back", command=lambda: self.go("start")).pack(
             side="left")
         self.next_button = ttk.Button(nav, text="Next: settings →",
+                                   style="Accent.TButton",
                                       command=self.next)
         self.next_button.pack(side="right")
 

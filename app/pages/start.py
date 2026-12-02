@@ -32,10 +32,11 @@ class StartPage(Page):
              "Look at a finished installer image and say whether it is complete.",
              self._check),
         )
-        for title, description, command in choices:
+        for index, (title, description, command) in enumerate(choices):
             row = ttk.Frame(box)
-            row.pack(fill="x", pady=(0, 14))
-            ttk.Button(row, text=title, width=30,
+            row.pack(fill="x", pady=(0, 12))
+            ttk.Button(row, text=title, width=26,
+                       style="Accent.TButton" if index == 0 else "TButton",
                        command=command).pack(side="left", anchor="n")
             ttk.Label(row, text=description, wraplength=420,
                       justify="left", foreground="#57606a").pack(

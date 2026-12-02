@@ -145,6 +145,7 @@ class SettingsPage(Page):
         ttk.Button(nav, text="Reset to defaults",
                    command=self.reset_defaults).pack(side="left", padx=(10, 0))
         self.next_button = ttk.Button(nav, text="Next: build →",
+                                   style="Accent.TButton",
                                       command=self.next)
         self.next_button.pack(side="right")
 

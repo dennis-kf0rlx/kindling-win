@@ -51,7 +51,8 @@ class FlashPage(Page):
         nav = ttk.Frame(self)
         nav.pack(fill="x", side="bottom")
         ttk.Button(nav, text="Back", command=self.back).pack(side="left")
-        ttk.Button(nav, text="Done →", command=lambda: self.go("done")).pack(
+        ttk.Button(nav, text="Done →", style="Accent.TButton",
+                   command=lambda: self.go("done")).pack(
             side="right")
 
     # -- lifecycle --------------------------------------------------------

@@ -44,7 +44,7 @@ def run_gui(state) -> int:
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
-    from app import dpi
+    from app import dpi, theme
     from app.widgets.logpane import LogPane
     from app.worker import Worker
     from app.pages.build import BuildPage
@@ -64,45 +64,54 @@ def run_gui(state) -> int:
         def __init__(self, wizard_state) -> None:
             super().__init__()
             self.title("Kindling — OPNsense USB installer")
-            self.geometry("940x780")
-            self.minsize(860, 680)
+            self._place_window()
             self.state = wizard_state
             self.worker = Worker()
             self.pages: dict = {}
             self.current = None
             self._callbacks = (None, None, None)
 
-            style = ttk.Style(self)
-            for theme in ("vista", "winnative", "clam"):
-                try:
-                    style.theme_use(theme)
-                    break
-                except tk.TclError:
-                    continue
-            style.configure("TButton", padding=(10, 5))
-            style.configure("TLabel", font=("Segoe UI", 10))
-            self.option_add("*Font", ("Segoe UI", 10))
+            theme.apply(self)
+            self.option_add("*Font", (theme.FONT, 10))
 
-            header = ttk.Frame(self, padding=(24, 16, 24, 4))
-            header.pack(fill="x")
-            self.title_label = ttk.Label(header, text="", font=("Segoe UI", 16, "bold"))
-            self.title_label.pack(anchor="w")
-            self.subtitle_label = ttk.Label(header, text="", foreground="#57606a",
-                                            wraplength=860, justify="left")
-            self.subtitle_label.pack(anchor="w")
+            self.header = theme.Header(self, height=92)
+            self.header.pack(fill="x")
 
+            # Pages live on a canvas, so a short screen scrolls instead of
+            # clipping the bottom of the form. On a tall window the canvas is
+            # the whole area and nothing scrolls.
             self.container = ttk.Frame(self)
-            self.container.pack(fill="both", expand=True)
+            self.sheet = tk.Canvas(self.container, highlightthickness=0,
+                                   borderwidth=0, background=theme.BG)
+            self.sheet_scroll = ttk.Scrollbar(self.container, orient="vertical",
+                                              command=self.sheet.yview)
+            self.sheet.configure(yscrollcommand=self.sheet_scroll.set)
+            self.sheet.pack(side="left", fill="both", expand=True)
+            self.page_host = ttk.Frame(self.sheet)
+            self._sheet_item = self.sheet.create_window((0, 0),
+                                                        window=self.page_host,
+                                                        anchor="nw")
+            self._sheet_size = None
+            self._sheet_overflow = False
+            self.page_host.bind("<Configure>", self._sync_sheet)
+            self.sheet.bind("<Configure>", self._sync_sheet)
+            self.bind("<MouseWheel>", self._wheel)
+            self.bind("<Button-4>", lambda _event: self._wheel_units(-2))
+            self.bind("<Button-5>", lambda _event: self._wheel_units(2))
 
-            bar = ttk.Frame(self, padding=(24, 4))
-            bar.pack(fill="x")
+            bar = ttk.Frame(self, padding=(20, 4, 20, 0))
             self.progress = ttk.Progressbar(bar, mode="determinate", maximum=1000)
             self.progress.pack(fill="x")
-            self.status = ttk.Label(bar, text="Ready.", foreground="#57606a")
+            self.status = ttk.Label(bar, text="Ready.", style="Muted.TLabel")
             self.status.pack(anchor="w")
 
-            self.log = LogPane(self, rows=8)
-            self.log.pack(fill="x", padx=24, pady=(4, 16))
+            # Pack bottom-up: the status bar, then the log, then whatever is
+            # left for the page. A short screen then scrolls the page instead
+            # of cutting the log's own buttons off.
+            self.log = LogPane(self, rows=4 if self.winfo_screenheight() < 800 else 7)
+            self.log.pack(side="bottom", fill="x", padx=20, pady=(4, 14))
+            bar.pack(side="bottom", fill="x")
+            self.container.pack(fill="both", expand=True)
 
             self.protocol("WM_DELETE_WINDOW", self.on_close)
             self.show("start")
@@ -111,11 +120,63 @@ def run_gui(state) -> int:
                                          f"nothing to install.")
             self.after(80, self._pump)
 
+        # -- scrolling ----------------------------------------------------
+        def _sync_sheet(self, _event=None) -> None:
+            """Size the page to the window, or turn on scrolling when it cannot.
+
+            Called both when the window changes and when a page changes, because
+            a tall page can appear in an unchanged window.
+            """
+            width = max(self.sheet.winfo_width(), 1)
+            height = max(self.sheet.winfo_height(), 1)
+            wanted = (width, max(height, self.page_host.winfo_reqheight()))
+            if wanted != self._sheet_size:
+                self._sheet_size = wanted
+                self.sheet.itemconfigure(self._sheet_item, width=wanted[0],
+                                         height=wanted[1])
+                self.sheet.configure(scrollregion=self.sheet.bbox("all"))
+            overflow = self.page_host.winfo_reqheight() > height
+            if overflow != self._sheet_overflow:
+                self._sheet_overflow = overflow
+                if overflow:
+                    self.sheet_scroll.pack(side="right", fill="y",
+                                           before=self.sheet)
+                else:
+                    self.sheet_scroll.pack_forget()
+                    self.sheet.yview_moveto(0.0)
+
+        def _wheel_units(self, units: int) -> None:
+            self.sheet.yview_scroll(units, "units")
+
+        def _wheel(self, event) -> None:
+            if isinstance(event.widget, tk.Text):
+                return  # the log scrolls itself
+            if self._sheet_overflow:
+                self._wheel_units(-1 if event.delta > 0 else 1)
+
+        # -- window ------------------------------------------------------
+        def _place_window(self) -> None:
+            """Open at a size this screen can actually hold.
+
+            A 940x780 window is fine on a desktop and taller than the screen on
+            a laptop at 125% scaling or in a VM console. Ask the screen, then
+            clamp: never wider or taller than what is there, never below the
+            point where the log pane and buttons still fit.
+            """
+            screen_w = self.winfo_screenwidth()
+            screen_h = self.winfo_screenheight()
+            width = min(940, max(720, int(screen_w * 0.92) - 4))
+            height = min(800, max(560, int(screen_h * 0.88) - 4))
+            left = max(0, (screen_w - width) // 2)
+            top = max(0, (screen_h - height) // 3)
+            self.geometry(f"{width}x{height}+{left}+{top}")
+            self.minsize(min(680, width), min(520, height))
+
         # -- pages --------------------------------------------------------
         def show(self, name: str) -> None:
             page = self.pages.get(name)
             if page is None:
-                page = self.PAGES[name](self.container, self)
+                page = self.PAGES[name](self.page_host, self)
                 self.pages[name] = page
             if self.current is page:
                 page.on_show()
@@ -125,8 +186,8 @@ def run_gui(state) -> int:
                 self.current.pack_forget()
             self.current = page
             page.pack(fill="both", expand=True)
-            self.title_label.configure(text=page.title)
-            self.subtitle_label.configure(text=page.subtitle)
+            self.header.set_text(page.title, page.subtitle)
+            self.after(120, self._sync_sheet)
             page.on_show()
 
         def reset_flow(self) -> None:
