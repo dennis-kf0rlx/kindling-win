@@ -7,9 +7,10 @@ caught here rather than during the install.
 from __future__ import annotations
 
 import ipaddress
+from pathlib import Path
 import json
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 from kindling_core import profile as profile_mod
 
@@ -127,6 +128,14 @@ class SettingsPage(Page):
         self.advanced_button.grid(row=3 if narrow else 2,
                                   column=0 if narrow else 1, sticky="w",
                                   padx=(0 if narrow else 8, 0), pady=(10, 0))
+
+        saved = ttk.Frame(container)
+        saved.grid(row=5 if narrow else 4, column=0, columnspan=2, sticky="w",
+                   pady=(10, 0))
+        ttk.Button(saved, text="Save these settings for later…",
+                   command=self.save_settings).pack(side="left", padx=(0, 8))
+        ttk.Button(saved, text="Load saved settings…",
+                   command=self.load_settings).pack(side="left")
 
         self.advanced = ttk.LabelFrame(container, text="Advanced", padding=8)
         self.adv_disk = fields.Field(self.advanced, "Install onto disk",
@@ -311,6 +320,49 @@ class SettingsPage(Page):
         if interfaces:
             profile["interfaces"] = interfaces
         return profile
+
+    # -- settings files ----------------------------------------------------
+    def save_settings(self) -> None:
+        """Write exactly what the build would use, so it can be reused."""
+        try:
+            profile = self.collect()
+            profile_mod.check(profile)
+        except profile_mod.ProfileError as exc:
+            messagebox.showerror("These settings are not complete yet", str(exc))
+            return
+        path = filedialog.asksaveasfilename(
+            title="Save these settings",
+            initialdir=str(self.app.state.image.parent
+                           if self.app.state.image else Path.home() / "Downloads"),
+            initialfile="kindling-settings.json",
+            defaultextension=".json",
+            filetypes=[("Settings", "*.json")])
+        if not path:
+            return
+        try:
+            Path(path).write_text(json.dumps(profile, indent=2) + "\n",
+                                  encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror("Could not save", str(exc))
+            return
+        self.app.log.append(events.OK, f"saved the settings to {path}")
+
+    def load_settings(self) -> None:
+        path = filedialog.askopenfilename(
+            title="Load saved settings",
+            initialdir=str(Path.home() / "Downloads"),
+            filetypes=[("Settings", "*.json"), ("All files", "*.*")])
+        if not path:
+            return
+        try:
+            profile = json.loads(Path(path).read_text(encoding="utf-8"))
+            profile_mod.check(profile)
+        except (OSError, ValueError, profile_mod.ProfileError) as exc:
+            messagebox.showerror("That file cannot be used", str(exc))
+            return
+        self.app.state.profile = profile
+        self.load(profile)
+        self.app.log.append(events.OK, f"loaded the settings from {path}")
 
     def validate(self) -> bool:
         try:

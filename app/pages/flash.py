@@ -3,54 +3,49 @@ from __future__ import annotations
 
 import webbrowser
 from pathlib import Path
-from tkinter import messagebox, ttk
 import tkinter as tk
+from tkinter import messagebox, ttk
 
 from .. import events, flash_assist
 from .base import Page
 
+STEPS = (
+    "1.  Plug the USB stick in. Everything on it will be erased.\n"
+    "2.  Pick the stick under Device and check the size is the one you just "
+    "plugged in.\n"
+    "3.  Click START, then OK twice. Rufus offers 'DD Image' mode — accept it."
+)
+
 
 class FlashPage(Page):
     title = "Step 4: write the stick"
-    subtitle = ("kindling does not touch the USB stick itself. Rufus is the "
-                "signed, well-known tool for that, and one wrong click here "
-                "erases the wrong disk.")
+    subtitle = ("kindling never touches the stick itself. Rufus is signed and "
+                "well known, and one wrong click here erases the wrong disk.")
 
     def build(self) -> None:
-        self.instructions = tk.Text(self, height=13, wrap="word", relief="solid",
-                                    borderwidth=1, padx=8, pady=6,
-                                    state="disabled")
-        self.instructions.pack(fill="x", pady=(0, 12))
+        self.banner = self.autowrap(ttk.Label(self, text="", style="Good.TLabel",
+                                              justify="left"))
+        self.banner.pack(fill="x", pady=(0, 12))
 
-        row = ttk.Frame(self)
-        row.pack(fill="x")
-        self.launch_buttons: list[ttk.Button] = []
-        self.found_label = ttk.Label(row, text="", foreground="#57606a",
-                                     wraplength=560, justify="left")
-        self.found_label.pack(anchor="w", pady=(6, 0))
+        ttk.Label(self, text="The image is already selected when Rufus opens.",
+                  foreground="#5b6b7c").pack(anchor="w", pady=(0, 6))
+        self.steps = self.autowrap(ttk.Label(self, text=STEPS, justify="left",
+                                             wraplength=560))
+        self.steps.pack(fill="x")
 
-        tools = ttk.Frame(self)
-        tools.pack(fill="x", pady=(12, 0))
-        self.launch_box = ttk.Frame(tools)
-        self.launch_box.pack(anchor="w")
-        ttk.Button(tools, text="Open the folder",
-                   command=self.open_folder).pack(anchor="w", pady=(8, 0))
-        ttk.Button(tools, text="I already have Rufus — choose the file…",
-                   command=self.choose_writer).pack(anchor="w", pady=(6, 0))
-        links = ttk.Frame(tools)
-        links.pack(anchor="w", pady=(8, 0))
-        ttk.Button(links, text="Get Rufus (rufus.ie)",
-                   command=lambda: webbrowser.open(flash_assist.RUFUS_URL)).pack(
-            side="left", padx=(0, 10))
-        ttk.Button(links, text="Copy these steps",
-                   command=self.copy_steps).pack(side="left", padx=(10, 0))
+        self.launch_box = ttk.Frame(self)
+        self.launch_box.pack(fill="x", pady=(14, 0))
 
         nav = self.nav = ttk.Frame(self.app.nav)
-        
         ttk.Button(nav, text="Back", command=self.back).pack(side="left")
+        ttk.Button(nav, text="Open the folder",
+                   command=self.open_folder).pack(side="left", padx=(8, 0))
+        ttk.Button(nav, text="Copy steps",
+                   command=self.copy_steps).pack(side="left", padx=(8, 0))
+        ttk.Button(nav, text="Choose Rufus…",
+                   command=self.choose_writer).pack(side="left", padx=(8, 0))
         ttk.Button(nav, text="Done →", style="Accent.TButton",
-                   command=lambda: self.go("done")).pack(
-            side="right")
+                   command=lambda: self.go("done")).pack(side="right")
 
     # -- lifecycle --------------------------------------------------------
     def on_show(self) -> None:
@@ -71,44 +66,39 @@ class FlashPage(Page):
         if not chosen:
             return
         self.app.state.writer = chosen
-        self.app.state.save()
         self.app.log.append(events.OK, f"using {Path(chosen).name}")
         self.refresh()
 
     def refresh(self) -> None:
         image = Path(self.app.state.output)
-        self.set_text(flash_assist.instructions(image))
-        for button in self.launch_buttons:
+        for button in self.launch_box.winfo_children():
             button.destroy()
-        self.launch_buttons = []
         writers = []
         chosen = Path(self.app.state.writer) if self.app.state.writer else None
         if chosen and chosen.is_file():
             writers.append(flash_assist.writer_from_path(chosen))
         writers += [w for w in flash_assist.find_writers()
                     if chosen is None or w.path != chosen]
-        if writers:
-            for writer in writers:
-                button = ttk.Button(
-                    self.launch_box, text=f"Open {writer.name} with this image",
-                    command=lambda w=writer: self.launch(w))
-                button.pack(anchor="w", pady=(0, 4))
-                self.launch_buttons.append(button)
-            self.found_label.configure(
-                text="Found: " + ", ".join(w.name for w in writers) +
-                     ". The app only opens it; picking the stick and pressing "
-                     "START stays with you.")
-        else:
-            self.found_label.configure(
-                text="Rufus is not installed on this PC. Get it from rufus.ie "
-                     "(a small, signed download), then run it and choose the "
-                     "image shown above.")
 
-    def set_text(self, text: str) -> None:
-        self.instructions.configure(state="normal")
-        self.instructions.delete("1.0", "end")
-        self.instructions.insert("1.0", text)
-        self.instructions.configure(state="disabled")
+        if writers:
+            writer = writers[0]
+            self.banner.configure(
+                style="Good.TLabel",
+                text=f"✓  Rufus found: {writer.path.name} opens with "
+                     f"{image.name} already selected.")
+            ttk.Button(self.launch_box,
+                       text="Open Rufus with this image",
+                       style="Ready.TButton",
+                       command=lambda: self.launch(writer)).pack(anchor="w")
+        else:
+            self.banner.configure(
+                style="Fail.TLabel",
+                text="✗  Rufus is not installed. It is one signed .exe from "
+                     "rufus.ie — download it, then use Choose Rufus… above.")
+            ttk.Button(self.launch_box, text="Get Rufus (rufus.ie)",
+                       style="Accent.TButton",
+                       command=lambda: webbrowser.open(
+                           flash_assist.RUFUS_URL)).pack(anchor="w")
 
     # -- actions ----------------------------------------------------------
     def launch(self, writer: flash_assist.Writer) -> None:
