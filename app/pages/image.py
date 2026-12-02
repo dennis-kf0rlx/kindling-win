@@ -107,6 +107,10 @@ class ImagePage(Page):
 
     def refresh(self) -> None:
         if self.image and self.image.is_file():
+            info = builder_mod.read_version(self.image)
+            if info.installer or not info.usable:
+                self.reject(self.image)
+                return
             megabytes = self.image.stat().st_size / (1 << 20)
             self.status.configure(text=f"Using: {self.image}")
             self.allow_next()
@@ -118,6 +122,25 @@ class ImagePage(Page):
             self.status.configure(text="No OPNsense image chosen yet.")
             self.detail.configure(text="", style="TLabel")
             self.block_next()
+
+    def reject(self, path: Path) -> None:
+        """Forget a file kindling cannot build from, and say so.
+
+        Keeping it selected is how the wizard ends up building from its own
+        output: the name stays on screen, and the next screen trusts it.
+        """
+        self.image = None
+        self.picked_by_user = False
+        self.app.state.image = None
+        self.app.state.save()
+        self.status.configure(text="No OPNsense image chosen yet.")
+        self.detail.configure(
+            style="Fail.TLabel",
+            text="✗  kindling cannot use this file. Choose the original "
+                 "OPNsense .img, or press Download OPNsense above.")
+        self.block_next()
+        self.app.log.append(events.FAIL,
+                            f"kindling cannot use {Path(path).name}")
 
     # -- the gate on the way forward ---------------------------------------
     def allow_next(self) -> None:
@@ -134,13 +157,6 @@ class ImagePage(Page):
         megabytes = image.stat().st_size / (1 << 20)
         base = (f"{megabytes:,.0f} MB on disk. This file is not changed; "
                 f"kindling writes installer.img next to it.")
-        if info.installer:
-            self.detail.configure(
-                style="Fail.TLabel",
-                text="✗  kindling cannot use this file. Choose the original "
-                     "OPNsense .img, or press Download OPNsense above.")
-            self.block_next()
-            return
         if info.usable and info.version == releases.VERSION:
             self.detail.configure(
                 style="Good.TLabel",
@@ -205,22 +221,19 @@ class ImagePage(Page):
         problem = releases.look_alike(path.name)
         if problem:
             self.app.log.append(events.FAIL, problem)
+            self.reject(path)
+            return
+        info = builder_mod.read_version(path)
+        if info.installer or not info.usable:
+            self.reject(path)
             return
         self.image = path
         self.picked_by_user = True
         self.app.state.image = path
         self.app.state.save()
         self.app.log.append(events.OK, f"using {path}")
-        info = builder_mod.read_version(path)
-        if info.installer:
-            self.app.log.append(
-                events.FAIL,
-                f"kindling cannot use {path.name}")
-        elif info.usable:
-            level = events.OK if info.version == releases.VERSION else events.WARN
-            self.app.log.append(level, f"OPNsense {info.version} ({info.arch or '?'})")
-        else:
-            self.app.log.append(events.FAIL, f"not an OPNsense image: {info.error}")
+        level = events.OK if info.version == releases.VERSION else events.WARN
+        self.app.log.append(level, f"OPNsense {info.version} ({info.arch or '?'})")
         self.refresh()
 
     def next(self) -> None:
