@@ -10,7 +10,7 @@ class Field(ttk.Frame):
     """A label, an entry and one line of plain English."""
 
     def __init__(self, master, label: str, help_text: str = "",
-                 value: str = "", width: int = 28,
+                 value: str = "", width: int = 18,
                  on_change: Callable[[], None] | None = None) -> None:
         super().__init__(master)
         self.variable = tk.StringVar(value=value)
@@ -20,7 +20,7 @@ class Field(ttk.Frame):
         self.entry.grid(row=0, column=1, sticky="w", padx=(8, 0))
         if help_text:
             ttk.Label(self, text=help_text, foreground="#57606a").grid(
-                row=1, column=0, columnspan=2, sticky="w", pady=(1, 6))
+                row=1, column=0, columnspan=2, sticky="w", pady=(0, 4))
         else:
             self.columnconfigure(1, weight=1)
         self.variable.trace_add("write", lambda *_: self._changed())

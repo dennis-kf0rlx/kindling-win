@@ -11,7 +11,7 @@ class Page(ttk.Frame):
     subtitle = ""
 
     def __init__(self, master, app) -> None:
-        super().__init__(master, padding=(24, 18))
+        super().__init__(master, padding=(20, 14))
         self.app = app
         self.build()
 

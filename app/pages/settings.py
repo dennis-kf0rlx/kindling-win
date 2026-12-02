@@ -57,7 +57,7 @@ class SettingsPage(Page):
         container.columnconfigure(0, weight=1)
         container.columnconfigure(1, weight=1)
 
-        lan = ttk.LabelFrame(container, text="Your network (LAN)", padding=12)
+        lan = ttk.LabelFrame(container, text="Your network (LAN)", padding=8)
         lan.grid(row=0, column=0, sticky="nwe", padx=(0, 8))
         self.lan_ip = fields.Field(lan, "Firewall address", "e.g. 192.168.1.1",
                                    on_change=self.lan_changed)
@@ -85,7 +85,7 @@ class SettingsPage(Page):
         self.dhcp_end.pack(fill="x")
 
         wan = ttk.LabelFrame(container, text="Internet connection (WAN)",
-                             padding=12)
+                             padding=8)
         wan.grid(row=0, column=1, sticky="nwe", padx=(8, 0))
         self.wan_mode = fields.RadioRow(
             wan, "Address from provider",
@@ -96,11 +96,14 @@ class SettingsPage(Page):
         self.wan_ip.pack(fill="x", pady=(6, 0))
         self.wan_gateway = fields.Field(wan, "Gateway")
         self.wan_gateway.pack(fill="x")
-        self.wan_subnet = fields.Field(wan, "Subnet size", "", value="24")
+        self.wan_subnet = fields.Field(wan, "Subnet size", "", value="24",
+                                       width=8)
         self.wan_subnet.pack(fill="x")
 
-        names = ttk.LabelFrame(container, text="Name", padding=12)
-        names.grid(row=1, column=0, sticky="nwe", padx=(0, 8), pady=(12, 0))
+        names = ttk.LabelFrame(container, text="Name", padding=8)
+        # the name card sits under the WAN card, so the form fits a short
+        # window without the nav buttons falling below the fold
+        names.grid(row=1, column=1, sticky="nwe", padx=(8, 0), pady=(12, 0))
         self.hostname = fields.Field(names, "Host name", 'e.g. "opnsense"')
         self.hostname.pack(fill="x")
         self.domain = fields.Field(names, "Domain", 'e.g. "internal"')
@@ -109,10 +112,10 @@ class SettingsPage(Page):
         self.advanced_button = ttk.Button(
             container, text="Show advanced settings ▸",
             command=self.toggle_advanced)
-        self.advanced_button.grid(row=1, column=1, sticky="w", padx=(8, 0),
-                                  pady=(12, 0))
+        self.advanced_button.grid(row=2, column=1, sticky="w", padx=(8, 0),
+                                  pady=(10, 0))
 
-        self.advanced = ttk.LabelFrame(container, text="Advanced", padding=12)
+        self.advanced = ttk.LabelFrame(container, text="Advanced", padding=8)
         self.adv_disk = fields.Field(self.advanced, "Install onto disk",
                                      '"auto" is right unless the PC has more than one disk')
         self.adv_disk.pack(fill="x")
@@ -136,8 +139,8 @@ class SettingsPage(Page):
         self.message = ttk.Label(self, text="", wraplength=760, justify="left")
         self.message.pack(anchor="w", pady=(10, 0))
 
-        nav = ttk.Frame(self)
-        nav.pack(fill="x", side="bottom")
+        nav = self.nav = ttk.Frame(self.app.nav)
+        
         ttk.Button(nav, text="Back", command=lambda: self.go("image")).pack(
             side="left")
         ttk.Button(nav, text="Show the settings file…",
@@ -249,7 +252,7 @@ class SettingsPage(Page):
     def toggle_advanced(self) -> None:
         self.advanced_shown = not self.advanced_shown
         if self.advanced_shown:
-            self.advanced.grid(row=2, column=0, columnspan=2, sticky="nwe",
+            self.advanced.grid(row=3, column=0, columnspan=2, sticky="nwe",
                                pady=(12, 0))
             self.advanced_button.configure(text="Hide advanced settings ▾")
         else:

@@ -27,8 +27,8 @@ class DonePage(Page):
                   text=("Plain OPNsense, not hardened: change the root login "
                         "and run the updates first.")).pack(anchor="w")
 
-        nav = ttk.Frame(self)
-        nav.pack(fill="x", side="bottom")
+        nav = self.nav = ttk.Frame(self.app.nav)
+        
         ttk.Button(nav, text="Build another stick",
                    command=self.again).pack(side="left")
         ttk.Button(nav, text="Close", command=self.app.destroy).pack(side="right")

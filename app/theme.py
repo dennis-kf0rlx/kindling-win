@@ -102,7 +102,7 @@ class Header(tk.Canvas):
     screenshots of a virtual machine anyway.
     """
 
-    def __init__(self, master: tk.Misc, height: int = 92) -> None:
+    def __init__(self, master: tk.Misc, height: int = 78) -> None:
         super().__init__(master, height=height, highlightthickness=0,
                          borderwidth=0, background=HEADER_TOP)
         self._title = ""
@@ -123,8 +123,8 @@ class Header(tk.Canvas):
             self.create_line(0, y, width, y,
                              fill=mix(HEADER_TOP, HEADER_BOTTOM, y / (height - 1)),
                              tags="band")
-        self.create_text(24, 30, text=self._title, anchor="w",
-                         fill="#ffffff", font=(FONT, 17, "bold"))
-        self.create_text(24, 60, text=self._subtitle, anchor="w",
-                         fill="#d8e8fb", font=(FONT, 10),
-                         width=max(width - 48, 200))
+        self.create_text(22, 26, text=self._title, anchor="w",
+                         fill="#ffffff", font=(FONT, 16, "bold"))
+        self.create_text(22, 52, text=self._subtitle, anchor="w",
+                         fill="#d8e8fb", font=(FONT, 9),
+                         width=max(width - 44, 200))

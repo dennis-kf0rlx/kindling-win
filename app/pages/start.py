@@ -14,7 +14,7 @@ class StartPage(Page):
 
     def build(self) -> None:
         box = ttk.Frame(self)
-        box.pack(fill="both", expand=True, pady=(8, 0))
+        box.pack(fill="x", expand=False, pady=(6, 0))
 
         fields.heading(box, "What would you like to do?").pack(anchor="w",
                                                                pady=(0, 10))

@@ -48,8 +48,8 @@ class FlashPage(Page):
         ttk.Button(links, text="Copy these steps",
                    command=self.copy_steps).pack(side="left", padx=(10, 0))
 
-        nav = ttk.Frame(self)
-        nav.pack(fill="x", side="bottom")
+        nav = self.nav = ttk.Frame(self.app.nav)
+        
         ttk.Button(nav, text="Back", command=self.back).pack(side="left")
         ttk.Button(nav, text="Done →", style="Accent.TButton",
                    command=lambda: self.go("done")).pack(

@@ -24,7 +24,7 @@ class LogPane(ttk.Frame):
         super().__init__(master)
         self.show_details = False
         self.text = tk.Text(self, height=rows, wrap="word", state="disabled",
-                            relief="flat", borderwidth=0, padx=10, pady=6,
+                            relief="flat", borderwidth=0, padx=8, pady=4,
                             background="#ffffff", foreground="#16202b",
                             highlightthickness=1,
                             highlightbackground="#d6e2f0",

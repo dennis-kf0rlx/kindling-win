@@ -45,8 +45,8 @@ class ImagePage(Page):
                                 wraplength=680, justify="left")
         self.detail.pack(anchor="w", pady=(16, 0))
 
-        nav = ttk.Frame(self)
-        nav.pack(fill="x", side="bottom")
+        nav = self.nav = ttk.Frame(self.app.nav)
+        
         ttk.Button(nav, text="Back", command=lambda: self.go("start")).pack(
             side="left")
         self.next_button = ttk.Button(nav, text="Next: settings →",

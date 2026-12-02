@@ -74,7 +74,7 @@ def run_gui(state) -> int:
             theme.apply(self)
             self.option_add("*Font", (theme.FONT, 10))
 
-            self.header = theme.Header(self, height=92)
+            self.header = theme.Header(self, height=78)
             self.header.pack(fill="x")
 
             # Pages live on a canvas, so a short screen scrolls instead of
@@ -108,9 +108,13 @@ def run_gui(state) -> int:
             # Pack bottom-up: the status bar, then the log, then whatever is
             # left for the page. A short screen then scrolls the page instead
             # of cutting the log's own buttons off.
-            self.log = LogPane(self, rows=4 if self.winfo_screenheight() < 800 else 7)
+            self.log = LogPane(self, rows=2 if self.winfo_screenheight() < 800 else 5)
             self.log.pack(side="bottom", fill="x", padx=20, pady=(4, 14))
             bar.pack(side="bottom", fill="x")
+            # Page buttons live here, outside the scrolling area, so the way
+            # forward is always on screen even when the form is taller.
+            self.nav = ttk.Frame(self, padding=(20, 0, 20, 2))
+            self.nav.pack(side="bottom", fill="x")
             self.container.pack(fill="both", expand=True)
 
             self.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -165,12 +169,12 @@ def run_gui(state) -> int:
             """
             screen_w = self.winfo_screenwidth()
             screen_h = self.winfo_screenheight()
-            width = min(940, max(720, int(screen_w * 0.92) - 4))
+            width = min(860, max(660, int(screen_w * 0.86) - 4))
             height = min(800, max(560, int(screen_h * 0.88) - 4))
             left = max(0, (screen_w - width) // 2)
             top = max(0, (screen_h - height) // 3)
             self.geometry(f"{width}x{height}+{left}+{top}")
-            self.minsize(min(680, width), min(520, height))
+            self.minsize(min(640, width), min(520, height))
 
         # -- pages --------------------------------------------------------
         def show(self, name: str) -> None:
@@ -183,9 +187,15 @@ def run_gui(state) -> int:
                 return
             if self.current is not None:
                 self.current.on_hide()
+                previous_nav = getattr(self.current, "nav", None)
+                if previous_nav is not None:
+                    previous_nav.pack_forget()
                 self.current.pack_forget()
             self.current = page
             page.pack(fill="both", expand=True)
+            page_nav = getattr(page, "nav", None)
+            if page_nav is not None:
+                page_nav.pack(fill="x")
             self.header.set_text(page.title, page.subtitle)
             self.after(120, self._sync_sheet)
             page.on_show()

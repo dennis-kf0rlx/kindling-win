@@ -36,8 +36,8 @@ class BuildPage(Page):
                                 foreground="#57606a")
         self.detail.pack(anchor="w", pady=(4, 0))
 
-        nav = ttk.Frame(self)
-        nav.pack(fill="x", side="bottom")
+        nav = self.nav = ttk.Frame(self.app.nav)
+        
         ttk.Button(nav, text="Back", command=self.back).pack(side="left")
         self.cancel_button = ttk.Button(nav, text="Stop", command=self.stop)
         self.cancel_button.pack(side="left", padx=(10, 0))
