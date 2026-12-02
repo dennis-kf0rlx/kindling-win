@@ -24,6 +24,12 @@ captive portal, an antivirus web filter. The installer checks that the download
 is really an archive and stops before touching your disk if it is not. Use the
 ZIP download from a network where `github.com` loads.
 
+**The install says the files could not be moved.**
+It copies over an existing install rather than deleting the folder, so the usual
+cause is a file left open in an editor or a second installer running. Close those
+and run it again; the app itself may stay open — the copy is updated and the new
+version starts next time.
+
 **There is no Kindling shortcut on the Desktop.**
 The install says so in its last few lines when Windows refuses to make one
 (a locked-down Desktop folder, for instance). Nothing is lost: `start-kindling.cmd`

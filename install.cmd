@@ -61,11 +61,15 @@ if not defined RC if errorlevel 1 set "RC=unpack"
 set "SRC=%STAGE%\kindling-win-%REF%"
 if not defined RC if not exist "%SRC%\app\main.py" set "RC=unpack"
 
-if not defined RC if exist "%TARGET%\app\main.py" echo   Replacing the copy already in %TARGET%
-if not defined RC if exist "%TARGET%\app\main.py" rmdir /s /q "%TARGET%"
-if not defined RC mkdir "%TARGET%"
-if not defined RC if errorlevel 1 set "RC=copy"
-if not defined RC robocopy "%SRC%" "%TARGET%" /E /MOVE /NFL /NDL /NJH /NJS >nul
+set "UPGRADE="
+if not defined RC if exist "%TARGET%\app\main.py" set "UPGRADE=1"
+if not defined RC if defined UPGRADE echo   Updating the copy already in %TARGET%
+if not defined RC if not defined UPGRADE mkdir "%TARGET%"
+if not defined RC if not defined UPGRADE if errorlevel 1 set "RC=copy"
+rem Copy over the top rather than replacing the folder: Windows locks the
+rem directory of a running program, so deleting it fails with "being used by
+rem another process" exactly when someone re-runs the installer to update.
+if not defined RC robocopy "%SRC%" "%TARGET%" /E /NFL /NDL /NJH /NJS >nul
 if not defined RC if errorlevel 8 set "RC=copy"
 
 rmdir /s /q "%STAGE%" >nul 2>nul
@@ -116,6 +120,7 @@ if not defined RC set "EXITCODE=0"
 if not defined RC echo.
 if not defined RC echo   Installed in %TARGET%
 if not defined RC if defined SHORTCUT echo   The shortcut could not be made, but the program is there.
+if not defined RC if defined UPGRADE echo   Close and reopen Kindling to use the new version.
 if not defined RC if not defined SHORTCUT echo   A "Kindling" shortcut with the flame icon is on your Desktop.
 if not defined RC echo.
 if not defined RC echo   Start it with that shortcut, or with:

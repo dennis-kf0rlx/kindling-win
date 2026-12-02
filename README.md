@@ -69,6 +69,9 @@ and it always serves whatever is on `main`. (If `github.io` is filtered on your
 network, the same file is at
 `https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd`.)
 
+Running it again updates the copy in place — the app may be open; it picks the
+new version up next time it starts.
+
 That fetches this repository's archive over HTTPS, unpacks it into
 `%LOCALAPPDATA%\Programs\kindling-win`, and puts a **Kindling** shortcut with
 its own flame icon on your Desktop so there is something to double-click

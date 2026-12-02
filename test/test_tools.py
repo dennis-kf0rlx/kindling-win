@@ -129,6 +129,14 @@ def test_the_icon_is_a_real_icon() -> None:
     assert len(data) > 1000
 
 
+def test_the_installer_updates_over_a_running_copy() -> None:
+    """Windows locks the folder of a running program; copy over, never replace."""
+    text = _installer_text().lower()
+    assert "/move" not in text
+    assert "rmdir /s /q \"%target%\"" not in text
+    assert "updating the copy" in text
+
+
 def test_the_installer_can_be_redirected(tmp_path: Path) -> None:
     # the target folder and branch are the only knobs, and both are documented
     text = _installer_text()
