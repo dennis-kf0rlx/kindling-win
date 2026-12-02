@@ -26,21 +26,14 @@
   <p>Builds a USB stick that installs OPNsense and sets it up by itself.</p>
 </header>
 <main>
-  <h2>One command — Command Prompt (cmd.exe)</h2>
-  <pre id="cmd">curl.exe -fsSL -o "%TEMP%\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd &amp;&amp; call "%TEMP%\kindling-install.cmd"</pre>
+  <h2>One command — Command Prompt or PowerShell</h2>
+  <pre id="cmd">cmd /c "curl.exe -fsSL -o %TEMP%\kindling-install.cmd https://dennis-kf0rlx.github.io/kindling-win/install.cmd &amp;&amp; call %TEMP%\kindling-install.cmd"</pre>
   <button id="copy">Copy</button>
-  <p class="note">This line uses <code>&amp;&amp;</code>, which only <strong>cmd.exe</strong> accepts;
-  PowerShell before 7 stops with "The token '&amp;&amp;' is not a valid statement separator".
-  For PowerShell use the line further down. Paste it into a Command Prompt, press Enter.
-  It fetches the installer, unpacks it into <code>%LOCALAPPDATA%\Programs\kindling-win</code>,
-  and puts a Kindling shortcut on your Desktop. No administrator rights.</p>
-
-  <h2>In PowerShell</h2>
-  <pre id="ps">Remove-Item "$env:TEMP\kindling-install.cmd" -ErrorAction SilentlyContinue; curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd; if (Test-Path "$env:TEMP\kindling-install.cmd") { &amp; "$env:TEMP\kindling-install.cmd" }</pre>
-  <button data-for="ps">Copy</button>
-  <p class="note">One line, separated by <code>;</code> so it works in Windows PowerShell 5.1 as
-  well as 7. In PowerShell <code>curl</code> alone is an alias for <code>Invoke-WebRequest</code>,
-  so type <code>curl.exe</code> as shown.</p>
+  <p class="note">Paste it into either shell and press Enter. It runs inside
+  <code>cmd</code>, so the <code>&amp;&amp;</code> works on Windows PowerShell 5.1 as well as 7,
+  and a failed download stops before anything old is run. It fetches the
+  installer, unpacks it into <code>%LOCALAPPDATA%\Programs\kindling-win</code>, and
+  puts a Kindling shortcut on your Desktop. No administrator rights.</p>
 
   <h2>Or without curl</h2>
   <p>On <a href="https://github.com/dennis-kf0rlx/kindling-win">GitHub</a>, click
@@ -71,11 +64,6 @@
   }
   document.getElementById("copy").addEventListener("click", (event) => {
     copy(document.getElementById("cmd").textContent, event.currentTarget);
-  });
-  document.querySelectorAll("button[data-for]").forEach((button) => {
-    button.addEventListener("click", () => {
-      copy(document.getElementById(button.dataset.for).textContent, button);
-    });
   });
 </script>
 </html>

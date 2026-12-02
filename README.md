@@ -50,18 +50,14 @@ to do if Windows shows a warning anyway.
 
 Pick either way; both end with the same source on your disk.
 
-**One command.** In a Command Prompt:
+**One command.** Paste this into a Command Prompt or a PowerShell window:
 
 ```bat
-curl.exe -fsSL -o "%TEMP%\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd && call "%TEMP%\kindling-install.cmd"
+cmd /c "curl.exe -fsSL -o %TEMP%\kindling-install.cmd https://dennis-kf0rlx.github.io/kindling-win/install.cmd && call %TEMP%\kindling-install.cmd"
 ```
 
-In PowerShell, where `curl` is an alias for `Invoke-WebRequest`, use `curl.exe`
-and two lines:
-
-```powershell
-Remove-Item "$env:TEMP\kindling-install.cmd" -ErrorAction SilentlyContinue; curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd; if (Test-Path "$env:TEMP\kindling-install.cmd") { & "$env:TEMP\kindling-install.cmd" }
-```
+It runs inside `cmd`, so `&&` behaves here on Windows PowerShell 5.1 too, and a
+failed download stops before anything old is run.
 
 The URL is the project's own GitHub Pages site, so it is short enough to type
 and it always serves whatever is on `main`. (If `github.io` is filtered on your
