@@ -101,6 +101,7 @@ class ImageVersion:
     version: str | None = None
     arch: str | None = None
     error: str | None = None
+    installer: bool = False
 
     @property
     def usable(self) -> bool:
@@ -130,7 +131,24 @@ def read_version(image: Path | str) -> ImageVersion:
     arch = str(data.get("CORE_ARCH") or "").strip() or None
     if version is None:
         return ImageVersion(arch=arch, error="no CORE_ABI in the version file")
-    return ImageVersion(version=version, arch=arch)
+    return ImageVersion(version=version, arch=arch, installer=_carries_installer(Path(image)))
+
+
+def _carries_installer(image: Path) -> bool:
+    """True when this file is a kindling installer, not a stock OPNsense image.
+
+    A finished installer still reports the OPNsense version -- the version file
+    is the stock one -- so the marker has to be looked for separately, or the
+    wizard offers to build an installer out of an installer.
+    """
+    try:
+        with ufs2.open_image(image) as fs:
+            entry = fs.lookup(RC_PATH)
+            if not entry.is_file:
+                return False
+            return LOADER_MARKER in fs.read(entry)
+    except (ufs2.UFS2Error, struct.error, OSError):
+        return False
 
 
 @dataclass

@@ -100,6 +100,42 @@ def test_refuses_to_build_from_an_installer(tmp_path: Path, monkeypatch) -> None
         builder.build(base, tmp_path / "out.img", SAMPLE)
 
 
+def test_read_version_notices_a_finished_installer(monkeypatch) -> None:
+    """A built installer still reports the stock version, so say so separately."""
+
+    class FakeEntry:
+        is_file = True
+
+        def __init__(self, path):
+            self.path = path
+
+    class FakeFS:
+        def lookup(self, path):
+            return FakeEntry(path)
+
+        def read(self, entry):
+            if entry.path == builder.VERSION_PATH:
+                return b'{"CORE_ABI": "26.7", "CORE_ARCH": "amd64"}'
+            return b"#!/bin/sh\n# kindling-loader\n"
+
+    monkeypatch.setattr(builder.ufs2, "open_image",
+                        lambda image: _FakeContext(FakeFS()))
+    info = builder.read_version("whatever.img")
+    assert info.version == "26.7"
+    assert info.installer is True
+
+
+class _FakeContext:
+    def __init__(self, fs):
+        self._fs = fs
+
+    def __enter__(self):
+        return self._fs
+
+    def __exit__(self, *exc):
+        return False
+
+
 def test_dry_run_reports_without_writing(tmp_path: Path, monkeypatch) -> None:
     class FakeEntry:
         offset = 0

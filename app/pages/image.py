@@ -134,6 +134,14 @@ class ImagePage(Page):
         megabytes = image.stat().st_size / (1 << 20)
         base = (f"{megabytes:,.0f} MB on disk. This file is not changed; "
                 f"kindling writes installer.img next to it.")
+        if info.installer:
+            self.detail.configure(
+                style="Fail.TLabel",
+                text="✗  This is a finished kindling installer, not the stock "
+                     "OPNsense image. Choose the original .img, or press "
+                     "Download OPNsense above.")
+            self.block_next()
+            return
         if info.usable and info.version == releases.VERSION:
             self.detail.configure(
                 style="Good.TLabel",
@@ -205,7 +213,12 @@ class ImagePage(Page):
         self.app.state.save()
         self.app.log.append(events.OK, f"using {path}")
         info = builder_mod.read_version(path)
-        if info.usable:
+        if info.installer:
+            self.app.log.append(
+                events.FAIL,
+                f"{path.name} is a finished kindling installer, not the stock "
+                f"OPNsense image")
+        elif info.usable:
             level = events.OK if info.version == releases.VERSION else events.WARN
             self.app.log.append(level, f"OPNsense {info.version} ({info.arch or '?'})")
         else:
