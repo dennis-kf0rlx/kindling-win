@@ -92,7 +92,8 @@ PowerShell window the name alone will not run — type `.\start-kindling.cmd`, o
 just run `python app\main.py`.)
 
 A window opens, and nothing else: the launcher hands off to `pythonw.exe`, so no
-console window is left behind. If the app ever fails to start, run
+console window is left behind. Only one Kindling window can run at a time —
+starting it again brings the open one to the front instead of opening a second. If the app ever fails to start, run
 `start-kindling.cmd` from a Command Prompt and the console stays open with the
 reason.
 

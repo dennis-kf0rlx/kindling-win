@@ -40,11 +40,25 @@ def _human_bytes(count: int) -> str:
 # --------------------------------------------------------------------------
 # the window
 # --------------------------------------------------------------------------
+def _already_running() -> None:
+    """The second launch: say where it went, then leave the first one alone."""
+    import tkinter as tk
+    from tkinter import messagebox
+
+    root = tk.Tk()
+    root.withdraw()
+    messagebox.showinfo(
+        "Kindling is already open",
+        "Kindling is running in another window, so this one is closing. "
+        "The open window has been brought to the front.")
+    root.destroy()
+
+
 def run_gui(state) -> int:
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
-    from app import dpi, theme
+    from app import dpi, single, theme
     from app.widgets.logpane import LogPane
     from app.worker import Worker
     from app.pages.build import BuildPage
@@ -55,6 +69,12 @@ def run_gui(state) -> int:
     from app.pages.start import StartPage
 
     dpi.enable()
+
+    instance = single.Single()
+    if not instance.acquire():
+        instance.notify_existing()
+        _already_running()
+        return 0
 
     class KindlingApp(tk.Tk):
         PAGES = {"start": StartPage, "image": ImagePage,
@@ -72,6 +92,7 @@ def run_gui(state) -> int:
                     pass
             self._place_window()
             self.state = wizard_state
+            self.instance = instance
             self.worker = Worker()
             self.pages: dict = {}
             self.current = None
@@ -129,6 +150,7 @@ def run_gui(state) -> int:
                                          f"OPNsense {releases.VERSION} support, "
                                          f"nothing to install.")
             self.after(80, self._pump)
+            self.after(400, self._watch_single)
 
         # -- scrolling ----------------------------------------------------
         def _sync_sheet(self, _event=None) -> None:
@@ -225,6 +247,18 @@ def run_gui(state) -> int:
                 return False
             self.status.configure(text="Working…")
             return True
+
+        def _watch_single(self) -> None:
+            """Come forward when a second launch asked for us."""
+            if self.instance.take_request():
+                self.deiconify()
+                self.lift()
+                self.focus_force()
+                self.attributes("-topmost", True)
+                self.after(400, lambda: self.attributes("-topmost", False))
+                self.log.append(events.INFO, "brought to the front: kindling was "
+                                             "started again")
+            self.after(400, self._watch_single)
 
         def _pump(self) -> None:
             try:
@@ -333,6 +367,7 @@ def run_gui(state) -> int:
                     return
                 self.worker.cancel()
                 self.worker.wait(3.0)
+            self.instance.release()
             self.destroy()
 
     app = KindlingApp(state)
