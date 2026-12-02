@@ -25,6 +25,8 @@ ACCENT_SOFT = "#e8f1fe"
 OK = "#1a7f37"
 WARN = "#9a6700"
 FAIL = "#cf222e"
+RED = "#e5342b"        # bright: "you cannot go on yet"
+GREEN = "#1f9d43"      # bright: "this is ready"
 
 HEADER_TOP = "#10345c"
 HEADER_BOTTOM = "#2b7cd3"
@@ -78,6 +80,20 @@ def apply(root: tk.Misc) -> ttk.Style:
               background=[("pressed", ACCENT_DARK), ("active", ACCENT_LIGHT)],
               bordercolor=[("pressed", ACCENT_DARK), ("active", ACCENT_LIGHT)],
               foreground=[("disabled", "#e8eef7")])
+    style.configure("Blocked.TButton", padding=(13, 5), background=RED,
+                    foreground="#ffffff", bordercolor=RED, relief="flat")
+    style.map("Blocked.TButton",
+              background=[("disabled", "#f7c9c5"), ("pressed", "#c02b23"),
+                          ("active", "#f0554d")],
+              bordercolor=[("disabled", "#f7c9c5"), ("active", "#f0554d")],
+              # white on pale red is unreadable, so a blocked button keeps red
+              # text: it reads as "not yet", not as "greyed out"
+              foreground=[("disabled", "#a31c14")])
+    style.configure("Ready.TButton", padding=(13, 5), background=GREEN,
+                    foreground="#ffffff", bordercolor=GREEN, relief="flat")
+    style.map("Ready.TButton",
+              background=[("pressed", "#167a33"), ("active", "#2bb457")],
+              bordercolor=[("active", "#2bb457")])
     style.configure("TEntry", padding=2, fieldbackground=SURFACE,
                     bordercolor=BORDER, lightcolor=BORDER, darkcolor=BORDER)
     style.map("TEntry", bordercolor=[("focus", ACCENT)])

@@ -51,7 +51,7 @@ class ImagePage(Page):
         ttk.Button(nav, text="Back", command=lambda: self.go("start")).pack(
             side="left")
         self.next_button = ttk.Button(nav, text="Next: settings →",
-                                   style="Accent.TButton",
+                                      style="Blocked.TButton",
                                       command=self.next)
         self.next_button.pack(side="right")
 
@@ -109,7 +109,7 @@ class ImagePage(Page):
         if self.image and self.image.is_file():
             megabytes = self.image.stat().st_size / (1 << 20)
             self.status.configure(text=f"Using: {self.image}")
-            self.next_button.state(["!disabled"])
+            self.allow_next()
             self.detail.configure(
                 text=f"{megabytes:,.0f} MB on disk. This file is not changed; "
                      f"kindling writes installer.img next to it.")
@@ -117,7 +117,16 @@ class ImagePage(Page):
         else:
             self.status.configure(text="No OPNsense image chosen yet.")
             self.detail.configure(text="", style="TLabel")
-            self.next_button.state(["disabled"])
+            self.block_next()
+
+    # -- the gate on the way forward ---------------------------------------
+    def allow_next(self) -> None:
+        self.next_button.configure(style="Ready.TButton")
+        self.next_button.state(["!disabled"])
+
+    def block_next(self) -> None:
+        self.next_button.configure(style="Blocked.TButton")
+        self.next_button.state(["disabled"])
 
     def show_version(self, image) -> None:
         """Say which OPNsense the chosen file is, and stop if it is not one."""
@@ -143,7 +152,7 @@ class ImagePage(Page):
                 text=f"✗  This does not look like an OPNsense disk image "
                      f"({info.error}). Pick the .img from the OPNsense 'vga' "
                      f"download.")
-            self.next_button.state(["disabled"])
+            self.block_next()
 
     # -- actions ----------------------------------------------------------
     def download(self) -> None:

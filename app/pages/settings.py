@@ -162,7 +162,7 @@ class SettingsPage(Page):
         ttk.Button(nav, text="Reset to defaults",
                    command=self.reset_defaults).pack(side="left", padx=(10, 0))
         self.next_button = ttk.Button(nav, text="Next: build →",
-                                   style="Accent.TButton",
+                                      style="Blocked.TButton",
                                       command=self.next)
         self.next_button.pack(side="right")
 
@@ -317,17 +317,26 @@ class SettingsPage(Page):
             profile_mod.check(self.collect())
         except profile_mod.ProfileError as exc:
             self.message.configure(text=f"✓ almost — {exc}", foreground="#cf222e")
-            self.next_button.state(["disabled"])
+            self.block_next()
             return False
         except Exception as exc:  # noqa: BLE001 - the user gets the sentence
             self.message.configure(text=f"{exc}", foreground="#cf222e")
-            self.next_button.state(["disabled"])
+            self.block_next()
             return False
         self.message.configure(
             text="These settings are complete. Next, kindling builds the image.",
             foreground="#1a7f37")
-        self.next_button.state(["!disabled"])
+        self.allow_next()
         return True
+
+    # -- the gate on the way forward ---------------------------------------
+    def allow_next(self) -> None:
+        self.next_button.configure(style="Ready.TButton")
+        self.next_button.state(["!disabled"])
+
+    def block_next(self) -> None:
+        self.next_button.configure(style="Blocked.TButton")
+        self.next_button.state(["disabled"])
 
     def next(self) -> None:
         if not self.validate():

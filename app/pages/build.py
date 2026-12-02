@@ -46,7 +46,7 @@ class BuildPage(Page):
         self.folder_button.pack(side="left", padx=(10, 0))
         self.retry_button = ttk.Button(nav, text="Try again", command=self.start)
         self.next_button = ttk.Button(nav, text="Next: write the stick →",
-                                   style="Accent.TButton",
+                                      style="Blocked.TButton",
                                       command=lambda: self.go("flash"))
         self.next_button.pack(side="right")
 
@@ -104,7 +104,7 @@ class BuildPage(Page):
         self.headline.configure(text="Working…")
         self.detail.configure(text="")
         self.retry_button.pack_forget()
-        self.next_button.state(["disabled"])
+        self.block_next()
         self.cancel_button.state(["!disabled"])
         self.running = True
         self.built_from = self.fingerprint()
@@ -135,8 +135,17 @@ class BuildPage(Page):
                  f"SHA-256 {result.sha256}\n\n"
                  f"The file is complete and checked. Next, write it to a USB stick.")
         self.cancel_button.state(["disabled"])
-        self.next_button.state(["!disabled"])
+        self.allow_next()
         self.refresh_checklist()
+
+    # -- the gate on the way forward ---------------------------------------
+    def allow_next(self) -> None:
+        self.next_button.configure(style="Ready.TButton")
+        self.next_button.state(["!disabled"])
+
+    def block_next(self) -> None:
+        self.next_button.configure(style="Blocked.TButton")
+        self.next_button.state(["disabled"])
 
     def failed(self, message: str) -> None:
         self.running = False
