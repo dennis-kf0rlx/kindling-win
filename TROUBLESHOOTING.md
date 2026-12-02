@@ -18,6 +18,12 @@ captive portal, an antivirus web filter. The installer checks that the download
 is really an archive and stops before touching your disk if it is not. Use the
 ZIP download from a network where `github.com` loads.
 
+**There is no Kindling shortcut on the Desktop.**
+The install says so in its last few lines when Windows refuses to make one
+(a locked-down Desktop folder, for instance). Nothing is lost: `start-kindling.cmd`
+in the install folder does the same thing. To make the shortcut by hand,
+right-click `start-kindling.cmd` → *Send to* → *Desktop (create shortcut)*.
+
 **In PowerShell, `curl -fsSL` complains about parameters.**
 `curl` in Windows PowerShell is an alias for `Invoke-WebRequest`, which takes
 different ones. Type `curl.exe` (with the extension) or use a Command Prompt.

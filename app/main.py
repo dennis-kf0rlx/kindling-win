@@ -64,6 +64,12 @@ def run_gui(state) -> int:
         def __init__(self, wizard_state) -> None:
             super().__init__()
             self.title("Kindling — OPNsense USB installer")
+            icon = ROOT / "kindling.ico"
+            if icon.is_file():
+                try:  # the same flame the Desktop shortcut shows
+                    self.iconbitmap(default=str(icon))
+                except tk.TclError:  # not a Windows build of Tk
+                    pass
             self._place_window()
             self.state = wizard_state
             self.worker = Worker()

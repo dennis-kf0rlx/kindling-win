@@ -65,11 +65,12 @@ curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://raw.githubusercontent
 & "$env:TEMP\kindling-install.cmd"
 ```
 
-That fetches this repository's archive over HTTPS and unpacks it into
-`%LOCALAPPDATA%\Programs\kindling-win` — no administrator rights, no prompts,
-nothing installed system-wide. `install.cmd` is the whole installer and is about
-50 lines of batch you can read before running it; it starts nothing it
-downloaded.
+That fetches this repository's archive over HTTPS, unpacks it into
+`%LOCALAPPDATA%\Programs\kindling-win`, and puts a **Kindling** shortcut with
+its own flame icon on your Desktop so there is something to double-click
+afterwards — no administrator rights, no prompts, nothing installed
+system-wide. `install.cmd` is the whole installer and is about 60 lines of batch
+you can read before running it; it starts nothing it downloaded.
 
 **Or the ZIP.** On GitHub, click **Code → Download ZIP**, then right-click the
 download and choose **Extract All**. Put the folder anywhere you like — your

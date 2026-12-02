@@ -114,6 +114,21 @@ def test_the_installer_has_no_labels_to_lose() -> None:
         assert not line.startswith(":"), line
 
 
+def test_the_installer_puts_a_shortcut_on_the_desktop() -> None:
+    text = _installer_text()
+    assert "WScript.Shell" in text
+    assert "Kindling.lnk" in text
+    assert "kindling.ico" in text
+    # the shell folder, not a hard-coded %USERPROFILE%\Desktop (OneDrive moves it)
+    assert "[Environment]::GetFolderPath('Desktop')" in text
+
+
+def test_the_icon_is_a_real_icon() -> None:
+    data = (ROOT / "kindling.ico").read_bytes()
+    assert data[:4] == b"\x00\x00\x01\x00"  # ICO header: reserved 0, type 1
+    assert len(data) > 1000
+
+
 def test_the_installer_can_be_redirected(tmp_path: Path) -> None:
     # the target folder and branch are the only knobs, and both are documented
     text = _installer_text()

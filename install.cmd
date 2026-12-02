@@ -85,6 +85,10 @@ if "%RC%"=="unpack" echo   The archive could not be unpacked. No files were chan
 if "%RC%"=="copy" echo   The files could not be moved to %TARGET%
 if "%RC%"=="copy" echo   Close any window that has that folder open and run this again.
 
+set "SHORTCUT="
+if not defined RC powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop');$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%TARGET%\start-kindling.cmd';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
+if not defined RC if errorlevel 1 set "SHORTCUT=1"
+
 if defined RC echo.
 if defined RC echo   Nothing was installed. The other way works without curl:
 if defined RC echo   on GitHub click Code, then Download ZIP, and extract that.
@@ -94,8 +98,10 @@ if not defined RC set "EXITCODE=0"
 
 if not defined RC echo.
 if not defined RC echo   Installed in %TARGET%
+if not defined RC if defined SHORTCUT echo   The shortcut could not be made, but the program is there.
+if not defined RC if not defined SHORTCUT echo   A "Kindling" shortcut with the flame icon is on your Desktop.
 if not defined RC echo.
-if not defined RC echo   Start it with:
+if not defined RC echo   Start it with that shortcut, or with:
 if not defined RC echo     "%TARGET%\start-kindling.cmd"
 if not defined RC echo.
 
