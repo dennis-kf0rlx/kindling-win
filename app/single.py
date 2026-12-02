@@ -1,8 +1,7 @@
 """One Kindling window at a time.
 
-Two windows on the same folder are two wizards writing the same `state.json` and
-the same `installer.img`; the second one that finishes wins and the other one's
-build is silently overwritten. So the app takes a local port as its own little
+Two windows are two wizards writing the same `installer.img`; the second one that
+finishes wins and the other one's build is silently overwritten. So the app takes a local port as its own little
 mutex: whoever binds it is the running instance, and a second launch tells the
 first one to come to the front and exits.
 

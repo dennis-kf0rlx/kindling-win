@@ -43,9 +43,10 @@ different ones. Type `curl.exe` (with the extension) or use a Command Prompt.
 ## Python
 
 **The settings screen shows an address I did not type.**
-It should not: settings are not remembered between runs, every start begins at
-`192.168.1.1`. If it does, an old `%LOCALAPPDATA%\kindling\state.json` is being
-read — delete it and tell me.
+It should not: nothing is remembered between runs, every start begins at
+`192.168.1.1` with no image chosen. The window deletes
+`%LOCALAPPDATA%\kindling\state.json` at start-up if an older version left one;
+if this happens anyway, tell me.
 
 **The launcher asks "Install the latest Python now? [y/N]"**
 Answer `y`: it runs `winget install` for the latest Python and then starts

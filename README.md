@@ -117,9 +117,9 @@ tells you where to get it.
 
 Downloads go where Windows downloads always go: the **Downloads** folder. The
 `.bz2` stays there, the unpacked `.img` lands next to it, and the build writes
-`installer.img` beside them. The original download is never modified. (Only the
-tiny `state.json` the window uses to remember your settings lives in
-`%LOCALAPPDATA%\kindling`.)
+`installer.img` beside them. The original download is never modified, and
+nothing is remembered between runs: each launch starts with no image chosen and
+the default settings.
 
 ## Step 4: write the stick
 

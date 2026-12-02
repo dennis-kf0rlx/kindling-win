@@ -1,7 +1,11 @@
-"""What the window remembers between steps and between runs."""
+"""What the window remembers between steps.
+
+Nothing survives the window closing: every launch starts with no image, no
+output and the default settings. A file left by an older version is deleted on
+start rather than read.
+"""
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -14,13 +18,13 @@ def state_file() -> Path:
     return acquire.cache_root() / "state.json"
 
 
-def _path_or_none(value: Any) -> Path | None:
-    if not value:
-        return None
-    try:
-        return Path(value)
-    except (TypeError, ValueError):
-        return None
+def forget() -> None:
+    """Throw away anything an older version wrote to disk."""
+    for path in (state_file(),):
+        try:
+            path.unlink()
+        except (OSError, ValueError):
+            pass
 
 
 def default_output(image: Path | None) -> Path:
@@ -67,37 +71,22 @@ class WizardState:
 
     @classmethod
     def load(cls) -> "WizardState":
-        try:
-            raw = json.loads(state_file().read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return cls(image=suggested_image())
-        state = cls(
-            image=_path_or_none(raw.get("image")),
-            output=_path_or_none(raw.get("output")),
-            last_hash=str(raw.get("last_hash") or ""),
-            last_manifest=str(raw.get("last_manifest") or ""),
-            writer=str(raw.get("writer") or ""),
-        )
-        # Settings are deliberately not remembered: every run starts from the
-        # defaults, so nobody is greeted by an address they typed last month.
-        if state.image is None or not state.image.is_file():
-            state.image = suggested_image()
-        return state
+        """A fresh wizard: no image, no output, default settings.
+
+        The old `state.json` is removed if it is there, so a previous run
+        cannot re-enter the flow halfway through, holding a file or an output
+        path the person never chose this time.
+        """
+        forget()
+        return cls()
 
     def save(self) -> None:
-        data = {
-            "image": str(self.image) if self.image else "",
-            "output": str(self.output) if self.output else "",
-            "last_hash": self.last_hash,
-            "last_manifest": self.last_manifest,
-            "writer": self.writer,
-        }
-        path = state_file()
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-        except OSError:
-            pass  # remembering is a convenience, never a reason to fail
+        """Kept for callers, deliberately writes nothing.
+
+        Steps share one WizardState object, so nothing is lost inside a run by
+        not writing it to disk; nothing should be carried over to the next one.
+        """
+        forget()
 
     def reset_profile(self) -> None:
         self.profile = default_profile()
