@@ -38,9 +38,10 @@ class StartPage(Page):
             ttk.Button(row, text=title, width=26,
                        style="Accent.TButton" if index == 0 else "TButton",
                        command=command).pack(side="left", anchor="n")
-            ttk.Label(row, text=description, wraplength=420,
-                      justify="left", foreground="#57606a").pack(
-                side="left", padx=(14, 0), anchor="w")
+            self.autowrap(ttk.Label(row, text=description, wraplength=380,
+                                    justify="left",
+                                    foreground="#57606a")).pack(
+                side="left", padx=(14, 0), fill="x", expand=True)
 
         ttk.Separator(box).pack(fill="x", pady=(4, 10))
         state = self.app.state
@@ -50,8 +51,9 @@ class StartPage(Page):
             text = (f"No OPNsense image yet. kindling can download "
                     f"{releases.VERSION} ({releases.bz2_name()}, about 470 MB) "
                     f"for you on the next screen.")
-        ttk.Label(box, text=text, foreground="#24292f", wraplength=840,
-                  justify="left").pack(anchor="w")
+        self.autowrap(ttk.Label(box, text=text, foreground="#24292f",
+                                wraplength=560, justify="left")).pack(
+            fill="x")
 
     # -- choices ----------------------------------------------------------
     def _build_new(self) -> None:

@@ -26,7 +26,7 @@ class FlashPage(Page):
         row.pack(fill="x")
         self.launch_buttons: list[ttk.Button] = []
         self.found_label = ttk.Label(row, text="", foreground="#57606a",
-                                     wraplength=760, justify="left")
+                                     wraplength=560, justify="left")
         self.found_label.pack(anchor="w", pady=(6, 0))
 
         tools = ttk.Frame(self)

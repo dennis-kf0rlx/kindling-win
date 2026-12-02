@@ -30,7 +30,7 @@ class BuildPage(Page):
 
         self.headline = ttk.Label(self, text="Waiting to start…",
                                   font=("Segoe UI", 11, "bold"),
-                                  wraplength=760, justify="left")
+                                  wraplength=560, justify="left")
         self.headline.pack(anchor="w")
         self.detail = ttk.Label(self, text="", wraplength=760, justify="left",
                                 foreground="#57606a")

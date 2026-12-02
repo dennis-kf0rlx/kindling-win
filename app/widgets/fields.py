@@ -10,7 +10,7 @@ class Field(ttk.Frame):
     """A label, an entry and one line of plain English."""
 
     def __init__(self, master, label: str, help_text: str = "",
-                 value: str = "", width: int = 18,
+                 value: str = "", width: int = 16,
                  on_change: Callable[[], None] | None = None) -> None:
         super().__init__(master)
         self.variable = tk.StringVar(value=value)

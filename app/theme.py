@@ -11,6 +11,7 @@ import tkinter as tk
 from tkinter import ttk
 
 FONT = "Segoe UI"
+SIZE = 9
 
 BG = "#f2f6fb"          # window
 SURFACE = "#ffffff"     # cards, entries, the log
@@ -54,27 +55,27 @@ def apply(root: tk.Misc) -> ttk.Style:
         pass
 
     root.configure(background=BG)
-    style.configure(".", background=BG, foreground=TEXT, font=(FONT, 10))
+    style.configure(".", background=BG, foreground=TEXT, font=(FONT, SIZE))
     style.configure("TFrame", background=BG)
     style.configure("TLabel", background=BG, foreground=TEXT)
     style.configure("Muted.TLabel", background=BG, foreground=MUTED)
     style.configure("Card.TFrame", background=SURFACE)
     style.configure("Card.TLabel", background=SURFACE)
-    style.configure("TButton", padding=(12, 6), background=SURFACE,
+    style.configure("TButton", padding=(10, 4), background=SURFACE,
                     bordercolor=BORDER, focuscolor=ACCENT_SOFT, relief="flat")
     style.map("TButton",
               background=[("pressed", ACCENT_SOFT), ("active", "#f6faff")],
               bordercolor=[("focus", ACCENT), ("active", ACCENT_LIGHT)])
-    style.configure("Accent.TButton", padding=(16, 7), background=ACCENT,
+    style.configure("Accent.TButton", padding=(13, 5), background=ACCENT,
                     foreground="#ffffff", bordercolor=ACCENT, relief="flat")
     style.map("Accent.TButton",
               background=[("pressed", ACCENT_DARK), ("active", ACCENT_LIGHT)],
               bordercolor=[("pressed", ACCENT_DARK), ("active", ACCENT_LIGHT)],
               foreground=[("disabled", "#e8eef7")])
-    style.configure("TEntry", padding=4, fieldbackground=SURFACE,
+    style.configure("TEntry", padding=2, fieldbackground=SURFACE,
                     bordercolor=BORDER, lightcolor=BORDER, darkcolor=BORDER)
     style.map("TEntry", bordercolor=[("focus", ACCENT)])
-    style.configure("TCombobox", padding=3, fieldbackground=SURFACE,
+    style.configure("TCombobox", padding=2, fieldbackground=SURFACE,
                     background=SURFACE, bordercolor=BORDER, arrowcolor=MUTED)
     style.map("TCombobox", fieldbackground=[("readonly", SURFACE)],
               bordercolor=[("focus", ACCENT)])

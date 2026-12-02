@@ -72,7 +72,7 @@ def run_gui(state) -> int:
             self._callbacks = (None, None, None)
 
             theme.apply(self)
-            self.option_add("*Font", (theme.FONT, 10))
+            self.option_add("*Font", (theme.FONT, theme.SIZE))
 
             self.header = theme.Header(self, height=78)
             self.header.pack(fill="x")
@@ -169,12 +169,12 @@ def run_gui(state) -> int:
             """
             screen_w = self.winfo_screenwidth()
             screen_h = self.winfo_screenheight()
-            width = min(860, max(660, int(screen_w * 0.86) - 4))
+            width = min(645, max(560, int(screen_w * 0.75) - 4))
             height = min(800, max(560, int(screen_h * 0.88) - 4))
             left = max(0, (screen_w - width) // 2)
             top = max(0, (screen_h - height) // 3)
             self.geometry(f"{width}x{height}+{left}+{top}")
-            self.minsize(min(640, width), min(520, height))
+            self.minsize(min(560, width), min(500, height))
 
         # -- pages --------------------------------------------------------
         def show(self, name: str) -> None:

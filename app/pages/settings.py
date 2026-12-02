@@ -56,9 +56,16 @@ class SettingsPage(Page):
         container.pack(fill="both", expand=True)
         container.columnconfigure(0, weight=1)
         container.columnconfigure(1, weight=1)
+        # one column when the window is narrow: two 300px cards would clip
+        # their own labels, and the page scrolls anyway now that the buttons
+        # sit outside it
+        narrow = self.app.winfo_width() < 760
+        if narrow:
+            container.columnconfigure(1, weight=0, minsize=0)
 
         lan = ttk.LabelFrame(container, text="Your network (LAN)", padding=8)
-        lan.grid(row=0, column=0, sticky="nwe", padx=(0, 8))
+        lan.grid(row=0, column=0, columnspan=2 if narrow else 1,
+                 sticky="nw", padx=(0, 0 if narrow else 8))
         self.lan_ip = fields.Field(lan, "Firewall address", "e.g. 192.168.1.1",
                                    on_change=self.lan_changed)
         self.lan_ip.pack(fill="x")
@@ -86,7 +93,10 @@ class SettingsPage(Page):
 
         wan = ttk.LabelFrame(container, text="Internet connection (WAN)",
                              padding=8)
-        wan.grid(row=0, column=1, sticky="nwe", padx=(8, 0))
+        wan.grid(row=1 if narrow else 0, column=0 if narrow else 1,
+                 columnspan=2 if narrow else 1, sticky="nw",
+                 padx=(0 if narrow else 8, 0),
+                 pady=(12, 0) if narrow else (0, 0))
         self.wan_mode = fields.RadioRow(
             wan, "Address from provider",
             [("Automatic (usual)", "dhcp"), ("Fixed", "static")],
@@ -103,7 +113,9 @@ class SettingsPage(Page):
         names = ttk.LabelFrame(container, text="Name", padding=8)
         # the name card sits under the WAN card, so the form fits a short
         # window without the nav buttons falling below the fold
-        names.grid(row=1, column=1, sticky="nwe", padx=(8, 0), pady=(12, 0))
+        names.grid(row=2 if narrow else 1, column=0 if narrow else 1,
+                   columnspan=2 if narrow else 1, sticky="nw",
+                   padx=(0 if narrow else 8, 0), pady=(12, 0))
         self.hostname = fields.Field(names, "Host name", 'e.g. "opnsense"')
         self.hostname.pack(fill="x")
         self.domain = fields.Field(names, "Domain", 'e.g. "internal"')
@@ -112,8 +124,9 @@ class SettingsPage(Page):
         self.advanced_button = ttk.Button(
             container, text="Show advanced settings ▸",
             command=self.toggle_advanced)
-        self.advanced_button.grid(row=2, column=1, sticky="w", padx=(8, 0),
-                                  pady=(10, 0))
+        self.advanced_button.grid(row=3 if narrow else 2,
+                                  column=0 if narrow else 1, sticky="w",
+                                  padx=(0 if narrow else 8, 0), pady=(10, 0))
 
         self.advanced = ttk.LabelFrame(container, text="Advanced", padding=8)
         self.adv_disk = fields.Field(self.advanced, "Install onto disk",
@@ -136,8 +149,9 @@ class SettingsPage(Page):
             [("Switch off (usual)", "halt"), ("Restart", "reboot")], "halt")
         self.adv_shutdown.pack(fill="x")
 
-        self.message = ttk.Label(self, text="", wraplength=760, justify="left")
-        self.message.pack(anchor="w", pady=(10, 0))
+        self.message = self.autowrap(ttk.Label(self, text="", wraplength=560,
+                                               justify="left"))
+        self.message.pack(fill="x", pady=(10, 0))
 
         nav = self.nav = ttk.Frame(self.app.nav)
         
@@ -252,7 +266,8 @@ class SettingsPage(Page):
     def toggle_advanced(self) -> None:
         self.advanced_shown = not self.advanced_shown
         if self.advanced_shown:
-            self.advanced.grid(row=3, column=0, columnspan=2, sticky="nwe",
+            self.advanced.grid(row=4 if narrow else 3, column=0, columnspan=2,
+                           sticky="nw",
                                pady=(12, 0))
             self.advanced_button.configure(text="Hide advanced settings ▾")
         else:

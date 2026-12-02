@@ -21,8 +21,9 @@ class ImagePage(Page):
         body = ttk.Frame(self)
         body.pack(fill="both", expand=True)
 
-        self.status = ttk.Label(body, text="", wraplength=680, justify="left")
-        self.status.pack(anchor="w", pady=(0, 14))
+        self.status = self.autowrap(ttk.Label(body, text="", wraplength=560,
+                                              justify="left"))
+        self.status.pack(fill="x", pady=(0, 14))
 
         buttons = ttk.Frame(body)
         buttons.pack(anchor="w", pady=(0, 6))
@@ -33,17 +34,18 @@ class ImagePage(Page):
         ttk.Button(buttons, text="Choose a file on this PC…",
                    command=self.choose).pack(side="left")
 
-        self.note = ttk.Label(
-            body, foreground="#57606a", wraplength=680, justify="left",
+        self.note = self.autowrap(ttk.Label(
+            body, foreground="#57606a", wraplength=560, justify="left",
             text=("The download comes from opnsense.org's own package server "
                   "over HTTPS and is checked against OPNsense's published "
                   "SHA-256 before it is used. It is unpacked here, so 7-Zip is "
-                  "not needed."))
-        self.note.pack(anchor="w", pady=(10, 0))
+                  "not needed.")))
+        self.note.pack(fill="x", pady=(10, 0))
 
-        self.detail = ttk.Label(body, text="", foreground="#24292f",
-                                wraplength=680, justify="left")
-        self.detail.pack(anchor="w", pady=(16, 0))
+        self.detail = self.autowrap(ttk.Label(body, text="",
+                                              foreground="#24292f",
+                                              wraplength=560, justify="left"))
+        self.detail.pack(fill="x", pady=(16, 0))
 
         nav = self.nav = ttk.Frame(self.app.nav)
         

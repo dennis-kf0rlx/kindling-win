@@ -11,7 +11,7 @@ class DonePage(Page):
     subtitle = "The stick is ready. Here is what happens next."
 
     def build(self) -> None:
-        self.summary = ttk.Label(self, text="", justify="left", wraplength=760,
+        self.summary = ttk.Label(self, text="", justify="left", wraplength=560,
                                  font=("Consolas", 10))
         self.summary.pack(anchor="w", pady=(0, 14))
 

@@ -26,6 +26,18 @@ class Page(ttk.Frame):
         pass
 
     # -- helpers ----------------------------------------------------------
+    def autowrap(self, label, margin: int = 8):
+        """Wrap a paragraph to whatever width the window gives it.
+
+        Fixed wraplength values were sized for the old 940px window; on a
+        narrower one they run off the edge and the text is lost.
+        """
+        def resize(event):
+            label.configure(wraplength=max(160, event.width - margin))
+
+        label.bind("<Configure>", resize, add="+")
+        return label
+
     def go(self, name: str) -> None:
         self.app.show(name)
 
