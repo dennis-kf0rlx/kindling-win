@@ -367,6 +367,7 @@ def run_gui(state) -> int:
                     return
                 self.worker.cancel()
                 self.worker.wait(3.0)
+            self.state.save()   # writes only if "remember these settings" was ticked
             self.instance.release()
             self.destroy()
 
