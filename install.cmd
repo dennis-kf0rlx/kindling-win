@@ -35,7 +35,7 @@ set "STAGE=%TEMP%\kindling-win-stage"
 set "RC="
 
 echo.
-echo   kindling-win installer
+echo   kindling-win installer  (this copy: %~t0)
 echo.
 
 where curl.exe >nul 2>nul

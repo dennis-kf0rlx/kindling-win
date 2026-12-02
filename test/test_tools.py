@@ -137,6 +137,12 @@ def test_the_installer_updates_over_a_running_copy() -> None:
     assert "updating the copy" in text
 
 
+def test_the_installer_says_which_copy_it_is() -> None:
+    # a stale %TEMP% copy once ran instead of the fresh download; the banner now
+    # carries the file's own timestamp so that is visible at a glance
+    assert "%~t0" in _installer_text()
+
+
 def test_the_installer_can_be_redirected(tmp_path: Path) -> None:
     # the target folder and branch are the only knobs, and both are documented
     text = _installer_text()

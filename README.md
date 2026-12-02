@@ -60,8 +60,7 @@ In PowerShell, where `curl` is an alias for `Invoke-WebRequest`, use `curl.exe`
 and two lines:
 
 ```powershell
-curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd
-& "$env:TEMP\kindling-install.cmd"
+Remove-Item "$env:TEMP\kindling-install.cmd" -ErrorAction SilentlyContinue; curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd; if (Test-Path "$env:TEMP\kindling-install.cmd") { & "$env:TEMP\kindling-install.cmd" }
 ```
 
 The URL is the project's own GitHub Pages site, so it is short enough to type

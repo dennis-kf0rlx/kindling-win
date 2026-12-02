@@ -36,7 +36,7 @@
   and puts a Kindling shortcut on your Desktop. No administrator rights.</p>
 
   <h2>In PowerShell</h2>
-  <pre id="ps">curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd; &amp; "$env:TEMP\kindling-install.cmd"</pre>
+  <pre id="ps">Remove-Item "$env:TEMP\kindling-install.cmd" -ErrorAction SilentlyContinue; curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd; if (Test-Path "$env:TEMP\kindling-install.cmd") { &amp; "$env:TEMP\kindling-install.cmd" }</pre>
   <button data-for="ps">Copy</button>
   <p class="note">One line, separated by <code>;</code> so it works in Windows PowerShell 5.1 as
   well as 7. In PowerShell <code>curl</code> alone is an alias for <code>Invoke-WebRequest</code>,
