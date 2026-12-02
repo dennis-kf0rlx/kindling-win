@@ -11,7 +11,7 @@ something trying to hide. This page is the checklist to hold the app to.
 | HTTPS GET from `pkg.opnsense.org` (or an official mirror) for the OPNsense image and its checksum file | `kindling_core/acquire.py` |
 | Hashes and unpacks that `.bz2` in your Downloads folder | `kindling_core/acquire.py` |
 | Reads and writes ordinary files you choose: the stock image, `installer.img`, `deploy.json` | `kindling_core/builder.py` |
-| Starts Rufus or balenaEtcher, if installed, with the image path as an argument | `app/flash_assist.py` |
+| Starts Rufus, if installed, with the image path as an argument | `app/flash_assist.py` |
 | Draws a window with Tkinter | `app/` |
 | Puts one shortcut (with `kindling.ico`) on your Desktop, when you use the one-command install | `install.cmd` |
 

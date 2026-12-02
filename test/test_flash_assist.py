@@ -15,11 +15,6 @@ def test_rufus_gets_the_image_flag() -> None:
     assert command[2].endswith("installer.img")
 
 
-def test_etcher_gets_the_path() -> None:
-    writer = flash_assist.Writer("balenaEtcher", Path("C:/Etcher/balenaEtcher.exe"), "")
-    assert writer.command(Path("C:/builds/installer.img"))[-1].endswith("installer.img")
-
-
 def test_instructions_name_the_file(tmp_path: Path) -> None:
     image = tmp_path / "installer.img"
     text = flash_assist.instructions(image)
@@ -52,21 +47,11 @@ def test_the_newest_portable_build_wins(monkeypatch, tmp_path: Path) -> None:
     assert flash_assist.find_rufus() == tmp_path / "rufus-4.9.exe"
 
 
-def test_an_etcher_download_is_found(monkeypatch, tmp_path: Path) -> None:
-    (tmp_path / "balenaEtcher-Setup-2.1.exe").write_bytes(b"MZ")
-    monkeypatch.setattr(flash_assist, "_roots", lambda: [tmp_path])
-    assert flash_assist.find_etcher() == tmp_path / "balenaEtcher-Setup-2.1.exe"
-
-
 def test_a_chosen_file_becomes_a_writer(tmp_path: Path) -> None:
     rufus = tmp_path / "rufus-4.7.exe"
     rufus.write_bytes(b"MZ")
-    writer = flash_assist.writer_from_path(rufus)
-    assert writer.name == "Rufus" and writer.path == rufus
-
-    etcher = tmp_path / "balenaEtcher-portable.exe"
-    etcher.write_bytes(b"MZ")
-    assert flash_assist.writer_from_path(etcher).name == "balenaEtcher"
+    assert flash_assist.writer_from_path(rufus) == flash_assist.Writer(
+        "Rufus", rufus, "Pick the stick in Rufus's own window.")
 
 
 def test_windows_launch_goes_through_the_shell(monkeypatch, tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""Point the user at Rufus (or balenaEtcher) and hand it the image.
+"""Point the user at Rufus and hand it the image.
 
 kindling-win deliberately does not write to the USB stick itself.  Opening a raw
 disk device from an unsigned script is the kind of behaviour antivirus software
@@ -24,7 +24,6 @@ def downloads_hint() -> Path:
     from kindling_core import acquire
 
     return acquire.download_dir()
-ETCHER_URL = "https://etcher.balena.io/"
 
 
 @dataclass(frozen=True)
@@ -34,11 +33,9 @@ class Writer:
     hint: str
 
     def command(self, image: Path) -> list[str]:
-        if self.name == "Rufus":
-            # Rufus documents -i PATH / --iso=PATH as "select this image at
-            # startup"; the device choice and the START click stay with the user.
-            return [str(self.path), "-i", str(image)]
-        return [str(self.path), str(image)]
+        # Rufus documents -i PATH / --iso=PATH as "select this image at
+        # startup"; the device choice and the START click stay with the user.
+        return [str(self.path), "-i", str(image)]
 
 
 def _roots() -> list[Path]:
@@ -78,13 +75,6 @@ def find_rufus() -> Path | None:
                  ("rufus*.exe", "Rufus*/rufus*.exe"))
 
 
-def find_etcher() -> Path | None:
-    return _find(["balenaEtcher.exe", "balena-etcher"],
-                 [r"balenaEtcher\balenaEtcher.exe",
-                  r"Programs\balena-etcher\balenaEtcher.exe"],
-                 ("balenaEtcher*.exe", "balena-etcher*.exe"))
-
-
 def find_writers() -> list[Writer]:
     writers = []
     rufus = find_rufus()
@@ -92,19 +82,13 @@ def find_writers() -> list[Writer]:
         writers.append(Writer("Rufus", rufus,
                               "Select the stick, make sure 'DD Image' mode is "
                               "offered, click START."))
-    etcher = find_etcher()
-    if etcher:
-        writers.append(Writer("balenaEtcher", etcher,
-                              "Click 'Flash from file', choose the image, pick "
-                              "the stick, click Flash."))
     return writers
 
 
 def writer_from_path(path: Path | str) -> Writer:
     """Treat a file the user picked as the writer they want to use."""
     path = Path(path)
-    name = "balenaEtcher" if "etcher" in path.name.lower() else "Rufus"
-    return Writer(name, path, "Pick the stick in the writer's own window.")
+    return Writer("Rufus", path, "Pick the stick in Rufus's own window.")
 
 
 def launch(writer: Writer, image: Path) -> None:
@@ -157,7 +141,4 @@ def instructions(image: Path) -> str:
         "   just plugged in.\n"
         "5. Click START, then OK twice. Rufus warns that the image is not an\n"
         "   ISO and offers 'DD Image' mode - accept that.\n"
-        "\n"
-        "balenaEtcher works too: Flash from file, choose the image, pick the\n"
-        "stick, click Flash (https://etcher.balena.io/).\n"
     )

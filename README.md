@@ -44,8 +44,7 @@ to do if Windows shows a warning anyway.
   else. (`python.org` works too: tick **Add python.exe to PATH**.)
 - The OPNsense **vga** image (the app can download it) — about 470 MB
 - A USB stick of 4 GB or more. Everything on it will be erased.
-- [Rufus](https://rufus.ie/) (a single small `.exe`, no installer) or
-  [balenaEtcher](https://etcher.balena.io/)
+- [Rufus](https://rufus.ie/) (a single small `.exe`, no installer)
 
 ## Step 1: get the files
 
@@ -129,8 +128,6 @@ tiny `state.json` the window uses to remember your settings lives in
 - In Rufus, pick the stick under **Device**, check the size, click **START**,
   then **OK**. Rufus warns the image is not an ISO and offers **DD Image**
   mode — accept that.
-- balenaEtcher works just as well: *Flash from file*, choose the image, pick the
-  stick, click *Flash*.
 
 ## Step 5: install
 

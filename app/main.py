@@ -389,7 +389,7 @@ def doctor() -> int:
     image = acquire.download_dir() / releases.img_name()
     print(f"image       : {image} ({'present' if image.is_file() else 'not downloaded yet'})")
     writers = []
-    for name, finder in (("Rufus", "find_rufus"), ("balenaEtcher", "find_etcher")):
+    for name, finder in (("Rufus", "find_rufus"),):
         from app import flash_assist
 
         found = getattr(flash_assist, finder)()

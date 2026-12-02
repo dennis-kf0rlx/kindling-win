@@ -1,4 +1,4 @@
-"""Step 4: write the image to a stick, with Rufus or balenaEtcher."""
+"""Step 4: write the image to a stick, with Rufus."""
 from __future__ import annotations
 
 import webbrowser
@@ -42,9 +42,6 @@ class FlashPage(Page):
         ttk.Button(links, text="Get Rufus (rufus.ie)",
                    command=lambda: webbrowser.open(flash_assist.RUFUS_URL)).pack(
             side="left", padx=(0, 10))
-        ttk.Button(links, text="Get balenaEtcher",
-                   command=lambda: webbrowser.open(flash_assist.ETCHER_URL)).pack(
-            side="left")
         ttk.Button(links, text="Copy these steps",
                    command=self.copy_steps).pack(side="left", padx=(10, 0))
 
@@ -68,7 +65,7 @@ class FlashPage(Page):
         from tkinter import filedialog
 
         chosen = filedialog.askopenfilename(
-            title="Choose Rufus or balenaEtcher",
+            title="Choose Rufus",
             initialdir=str(flash_assist.downloads_hint()),
             filetypes=[("Program", "*.exe"), ("All files", "*.*")])
         if not chosen:
