@@ -49,13 +49,37 @@ to do if Windows shows a warning anyway.
 
 ## Step 1: get the files
 
-On GitHub, click **Code → Download ZIP**, then right-click the download and
-choose **Extract All**. Put the folder anywhere you like — your Documents
-folder, the Desktop, a OneDrive folder. There is no installer.
+Pick either way; both end with the same source on your disk.
+
+**One command.** In a Command Prompt:
+
+```bat
+curl.exe -fsSL -o "%TEMP%\kindling-install.cmd" https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd && call "%TEMP%\kindling-install.cmd"
+```
+
+In PowerShell, where `curl` is an alias for `Invoke-WebRequest`, use `curl.exe`
+and two lines:
+
+```powershell
+curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd
+& "$env:TEMP\kindling-install.cmd"
+```
+
+That fetches this repository's archive over HTTPS and unpacks it into
+`%LOCALAPPDATA%\Programs\kindling-win` — no administrator rights, no prompts,
+nothing installed system-wide. `install.cmd` is the whole installer and is about
+50 lines of batch you can read before running it; it starts nothing it
+downloaded.
+
+**Or the ZIP.** On GitHub, click **Code → Download ZIP**, then right-click the
+download and choose **Extract All**. Put the folder anywhere you like — your
+Documents folder, the Desktop, a OneDrive folder. Nothing is installed
+system-wide either way; only that one folder appears.
 
 ## Step 2: start it
 
-Open the unzipped folder and double-click **`start-kindling.cmd`**. (In a
+Open that folder and double-click **`start-kindling.cmd`** (with the one-command
+install it is `%LOCALAPPDATA%\Programs\kindling-win`). (In a
 PowerShell window the name alone will not run — type `.\start-kindling.cmd`, or
 just run `python app\main.py`.)
 

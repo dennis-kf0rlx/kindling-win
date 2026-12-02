@@ -79,3 +79,32 @@ def test_ctypes_outside_dpi_is_caught(defender_lint, tmp_path: Path) -> None:
 
 def test_the_repository_passes(defender_lint) -> None:
     assert defender_lint.main([]) == 0
+
+
+# -- install.cmd ----------------------------------------------------------
+def _installer_text() -> str:
+    return (ROOT / "install.cmd").read_text(encoding="utf-8", errors="replace")
+
+
+def test_the_installer_uses_only_what_windows_ships() -> None:
+    text = _installer_text().lower()
+    assert "curl.exe" in text
+    assert "tar.exe" in text
+    assert "robocopy" in text
+
+
+def test_the_installer_never_elevates_or_runs_the_download() -> None:
+    text = _installer_text().lower()
+    for banned in ("runas", "executionpolicy", "iex", "invoke-expression",
+                   "start-bitstransfer", "physicaldrive", "net user"):
+        assert banned not in text, banned
+
+
+def test_the_installer_is_quiet_under_the_lint(defender_lint) -> None:
+    assert defender_lint.scan_text(_installer_text()) == []
+
+
+def test_the_installer_can_be_redirected(tmp_path: Path) -> None:
+    # the target folder and branch are the only knobs, and both are documented
+    text = _installer_text()
+    assert "%~1" in text and "%~2" in text

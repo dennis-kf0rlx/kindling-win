@@ -5,6 +5,23 @@ puts it on the clipboard; **Save** writes it to a file. **Details** shows the
 technical lines (file sizes, `/etc/rc`, EFI offsets, which TLS fallback ran) —
 include those when reporting a bug, they are not shown by default.
 
+## Getting the files
+
+**`curl.exe` says it is not a command.**
+It ships with Windows 10 (1803 and newer) and Windows 11. If it is missing, use
+**Code → Download ZIP** on the project page and extract that instead — the
+result is the same folder.
+
+**The install says the download "did not arrive".**
+Something on the network blocked `github.com` or rewrote the page — a proxy, a
+captive portal, an antivirus web filter. The installer checks that the download
+is really an archive and stops before touching your disk if it is not. Use the
+ZIP download from a network where `github.com` loads.
+
+**In PowerShell, `curl -fsSL` complains about parameters.**
+`curl` in Windows PowerShell is an alias for `Invoke-WebRequest`, which takes
+different ones. Type `curl.exe` (with the extension) or use a Command Prompt.
+
 ## Python
 
 **The settings screen shows an address I did not type.**
