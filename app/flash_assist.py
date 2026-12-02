@@ -35,7 +35,11 @@ class Writer:
     def command(self, image: Path) -> list[str]:
         # Rufus documents -i PATH / --iso=PATH as "select this image at
         # startup"; the device choice and the START click stay with the user.
-        return [str(self.path), "-i", str(image)]
+        # Any other writer gets the image as a plain argument, because its
+        # switches are not ours to guess.
+        if self.name.lower().startswith("rufus"):
+            return [str(self.path), "-i", str(image)]
+        return [str(self.path), str(image)]
 
 
 def _roots() -> list[Path]:
@@ -88,7 +92,7 @@ def find_writers() -> list[Writer]:
 def writer_from_path(path: Path | str) -> Writer:
     """Treat a file the user picked as the writer they want to use."""
     path = Path(path)
-    return Writer("Rufus", path, "Pick the stick in Rufus's own window.")
+    return Writer(path.stem, path, "Pick the stick in the writer's own window.")
 
 
 def launch(writer: Writer, image: Path) -> None:

@@ -68,6 +68,11 @@ class FlashPage(Page):
         self.app.state.writer = chosen
         self.app.log.append(events.OK, f"using {Path(chosen).name}")
         self.refresh()
+        # Choosing a writer and then having to press a second button is one
+        # click too many: open the one that was just chosen.
+        writer = flash_assist.writer_from_path(Path(chosen))
+        if writer.path.is_file():
+            self.launch(writer)
 
     def refresh(self) -> None:
         image = Path(self.app.state.output)
@@ -84,10 +89,10 @@ class FlashPage(Page):
             writer = writers[0]
             self.banner.configure(
                 style="Good.TLabel",
-                text=f"✓  Rufus found: {writer.path.name} opens with "
-                     f"{image.name} already selected.")
+                text=f"✓  {writer.name} found: opens with {image.name} "
+                     f"already selected.")
             ttk.Button(self.launch_box,
-                       text="Open Rufus with this image",
+                       text=f"Open {writer.name} with this image",
                        style="Ready.TButton",
                        command=lambda: self.launch(writer)).pack(anchor="w")
         else:

@@ -50,8 +50,16 @@ def test_the_newest_portable_build_wins(monkeypatch, tmp_path: Path) -> None:
 def test_a_chosen_file_becomes_a_writer(tmp_path: Path) -> None:
     rufus = tmp_path / "rufus-4.7.exe"
     rufus.write_bytes(b"MZ")
-    assert flash_assist.writer_from_path(rufus) == flash_assist.Writer(
-        "Rufus", rufus, "Pick the stick in Rufus's own window.")
+    writer = flash_assist.writer_from_path(rufus)
+    assert writer.name == "rufus-4.7"          # the file's own name
+    assert writer.path == rufus
+    assert writer.command(tmp_path / "x.img")[1] == "-i"   # Rufus keeps -i
+
+    other = tmp_path / "notRufus.exe"
+    other.write_bytes(b"MZ")
+    writer = flash_assist.writer_from_path(other)
+    assert writer.name == "notRufus"
+    assert writer.command(tmp_path / "x.img") == [str(other), str(tmp_path / "x.img")]
 
 
 def test_windows_launch_goes_through_the_shell(monkeypatch, tmp_path: Path) -> None:
