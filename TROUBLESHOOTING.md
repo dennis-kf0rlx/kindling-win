@@ -7,6 +7,12 @@ include those when reporting a bug, they are not shown by default.
 
 ## Getting the files
 
+**The install URL does not download anything.**
+`dennis-kf0rlx.github.io` is a separate host from `github.com`, and some
+networks — school, work, a filtered router — block it while leaving GitHub
+alone. Use the fallback in the README (the same file on
+`raw.githubusercontent.com`), or the ZIP download.
+
 **`curl.exe` says it is not a command.**
 It ships with Windows 10 (1803 and newer) and Windows 11. If it is missing, use
 **Code → Download ZIP** on the project page and extract that instead — the

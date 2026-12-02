@@ -3,7 +3,7 @@ rem Kindling - the one-command install.
 rem
 rem From a Command Prompt:
 rem
-rem   curl.exe -fsSL -o "%TEMP%\kindling-install.cmd" https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd
+rem   curl.exe -fsSL -o "%TEMP%\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd
 rem   call "%TEMP%\kindling-install.cmd"
 rem
 rem What it does, in order: downloads this repository's archive from GitHub

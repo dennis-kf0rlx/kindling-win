@@ -54,16 +54,21 @@ Pick either way; both end with the same source on your disk.
 **One command.** In a Command Prompt:
 
 ```bat
-curl.exe -fsSL -o "%TEMP%\kindling-install.cmd" https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd && call "%TEMP%\kindling-install.cmd"
+curl.exe -fsSL -o "%TEMP%\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd && call "%TEMP%\kindling-install.cmd"
 ```
 
 In PowerShell, where `curl` is an alias for `Invoke-WebRequest`, use `curl.exe`
 and two lines:
 
 ```powershell
-curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd
+curl.exe -fsSL -o "$env:TEMP\kindling-install.cmd" https://dennis-kf0rlx.github.io/kindling-win/install.cmd
 & "$env:TEMP\kindling-install.cmd"
 ```
+
+The URL is the project's own GitHub Pages site, so it is short enough to type
+and it always serves whatever is on `main`. (If `github.io` is filtered on your
+network, the same file is at
+`https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd`.)
 
 That fetches this repository's archive over HTTPS, unpacks it into
 `%LOCALAPPDATA%\Programs\kindling-win`, and puts a **Kindling** shortcut with
