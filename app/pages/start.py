@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from tkinter import ttk
 
+from kindling_core import builder as builder_mod
 from kindling_core import releases
 from ..widgets import fields
 from .base import Page
@@ -45,8 +46,21 @@ class StartPage(Page):
 
         ttk.Separator(box).pack(fill="x", pady=(4, 10))
         state = self.app.state
-        if state.image and state.image.is_file():
-            text = f"✓  Ready to use: {state.image}"
+        # Existence is not enough: a finished kindling installer is a file too,
+        # and blessing it here is how the wizard got talked into building from
+        # its own output.
+        chosen = state.image
+        info = None
+        if chosen and chosen.is_file():
+            info = builder_mod.read_version(chosen)
+        if chosen and chosen.is_file() and not info.installer and info.usable:
+            text = f"✓  Ready to use: {chosen}"
+        elif chosen and chosen.is_file():
+            state.image = None
+            state.save()
+            text = ("✗  kindling cannot use the last file it was given. Choose "
+                    "the original OPNsense .img on the next screen, or download "
+                    "it there.")
         else:
             text = (f"No OPNsense image yet. kindling can download "
                     f"{releases.VERSION} ({releases.bz2_name()}, about 470 MB) "
