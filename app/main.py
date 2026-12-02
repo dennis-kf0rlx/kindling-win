@@ -56,11 +56,8 @@ def _already_running() -> None:
     root.lift()
     root.focus_force()
     root.update_idletasks()
-    messagebox.showinfo(
-        "Kindling is already open",
-        "Kindling is running in another window; that window is now in front. "
-        "This copy will stay here until you close this message.",
-        parent=root)
+    messagebox.showinfo("Kindling", "Kindling is already running.",
+                        parent=root)
     root.destroy()
 
 
