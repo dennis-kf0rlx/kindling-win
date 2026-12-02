@@ -124,8 +124,13 @@ class Header(tk.Canvas):
             self.create_line(0, y, width, y,
                              fill=mix(HEADER_TOP, HEADER_BOTTOM, y / (height - 1)),
                              tags="band")
-        self.create_text(22, 26, text=self._title, anchor="w",
-                         fill="#ffffff", font=(FONT, 16, "bold"))
-        self.create_text(22, 52, text=self._subtitle, anchor="w",
-                         fill="#d8e8fb", font=(FONT, 9),
-                         width=max(width - 44, 200))
+        self.create_text(22, 25, text=self._title, anchor="w",
+                         fill="#ffffff", font=(FONT, 15, "bold"))
+        subtitle = self.create_text(22, 49, text=self._subtitle, anchor="w",
+                                    fill="#d8e8fb", font=(FONT, SIZE),
+                                    width=max(width - 44, 200))
+        # a long subtitle wraps onto a second line; give the band the room
+        box = self.bbox(subtitle)
+        wanted = max(74, (box[3] if box else 64) + 12)
+        if int(float(self.cget("height"))) != wanted:
+            self.configure(height=wanted)
