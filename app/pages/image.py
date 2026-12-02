@@ -6,6 +6,7 @@ from tkinter import filedialog, ttk
 
 from kindling_core import acquire, releases
 from kindling_core import builder as builder_mod
+from ..state import default_output as state_mod_default
 
 from .. import events
 from ..widgets import fields
@@ -235,10 +236,27 @@ class ImagePage(Page):
         level = events.OK if info.version == releases.VERSION else events.WARN
         self.app.log.append(level, f"OPNsense {info.version} ({info.arch or '?'})")
         self.refresh()
+        self.ask_where_to_write()
+
+    def ask_where_to_write(self) -> None:
+        """Ask for the file name now, not when the build is about to start.
+
+        Without this the build writes installer.img next to the image without
+        ever asking; with it, the name and folder are the person's choice and
+        it is settled before the settings screen.
+        """
+        if self.app.state.output:
+            return
+        if not self.app.pick_output():
+            self.app.state.output = state_mod_default(self.image)
+            self.app.log.append(
+                events.INFO,
+                f"writing {self.app.state.output.name} next to the image")
 
     def next(self) -> None:
         if not self.image:
             return
         self.app.state.image = self.image
         self.app.state.save()
+        self.ask_where_to_write()
         self.go("settings")
