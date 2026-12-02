@@ -41,16 +41,26 @@ def _human_bytes(count: int) -> str:
 # the window
 # --------------------------------------------------------------------------
 def _already_running() -> None:
-    """The second launch: say where it went, then leave the first one alone."""
+    """The second launch: put up one dialog that waits, then leave.
+
+    The dialog is made topmost and given focus first -- a hidden Tk root can
+    put its message box behind whatever the person is looking at, and then the
+    second launch looks like it did nothing at all.
+    """
     import tkinter as tk
     from tkinter import messagebox
 
     root = tk.Tk()
     root.withdraw()
+    root.attributes("-topmost", True)
+    root.lift()
+    root.focus_force()
+    root.update_idletasks()
     messagebox.showinfo(
         "Kindling is already open",
-        "Kindling is running in another window, so this one is closing. "
-        "The open window has been brought to the front.")
+        "Kindling is running in another window; that window is now in front. "
+        "This copy will stay here until you close this message.",
+        parent=root)
     root.destroy()
 
 
@@ -252,10 +262,11 @@ def run_gui(state) -> int:
             """Come forward when a second launch asked for us."""
             if self.instance.take_request():
                 self.deiconify()
+                self.state("normal")          # also when it was minimised
                 self.lift()
                 self.focus_force()
                 self.attributes("-topmost", True)
-                self.after(400, lambda: self.attributes("-topmost", False))
+                self.after(600, lambda: self.attributes("-topmost", False))
                 self.log.append(events.INFO, "brought to the front: kindling was "
                                              "started again")
             self.after(400, self._watch_single)
