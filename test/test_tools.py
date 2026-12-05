@@ -231,9 +231,9 @@ def test_launcher_pythonw_path_closes_the_window() -> None:
 
 # -- the documented one-liner ----------------------------------------------
 _ONE_LINER = (
-    'powershell -NoProfile -Command "irm '
-    'https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1'
-    ' | iex"'
+    'powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((irm '
+    'https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1)'
+    ' -join [char]10)"'
 )
 
 
@@ -246,13 +246,18 @@ def test_the_documented_one_liner_is_the_same_in_both_places() -> None:
 
 
 def test_the_one_liner_is_the_standard_powershell_shape() -> None:
-    # irm the script, iex it -- the uv/Chocolatey pattern -- wrapped so the
-    # same line works in Command Prompt, Windows PowerShell 5.1 and 7
-    assert _ONE_LINER.startswith("powershell -NoProfile -Command ")
-    assert "| iex" in _ONE_LINER
-    # the policy-bypass and download-to-temp-file shapes stay out: a string
-    # iex needs no ExecutionPolicy change, and nothing is left on disk
-    assert "Bypass" not in _ONE_LINER
+    # fetch the script and iex it -- the uv/Chocolatey pattern, including
+    # their -ExecutionPolicy Bypass wrapper -- wrapped so the same line works
+    # in Command Prompt, Windows PowerShell 5.1 and 7
+    assert _ONE_LINER.startswith(
+        "powershell -NoProfile -ExecutionPolicy Bypass -Command ")
+    # the join into one string is load-bearing: piping irm straight into iex
+    # re-invokes iex once per line on some hosts, which is what produced the
+    # "empty string" errors and the fragment parse errors on the VM
+    assert "iex ((" in _ONE_LINER
+    assert "-join [char]10" in _ONE_LINER
+    assert " | iex" not in _ONE_LINER
+    # the download-to-temp-file shape stays out: nothing is left on disk
     assert "curl" not in _ONE_LINER.lower()
     assert "%TEMP%" not in _ONE_LINER
 

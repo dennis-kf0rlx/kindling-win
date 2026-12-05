@@ -53,15 +53,18 @@ Pick either way; both end with the same source on your disk.
 **One command.** Paste this into a Command Prompt or a PowerShell window:
 
 ```powershell
-powershell -NoProfile -Command "irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1) -join [char]10)"
 ```
 
-That is the standard PowerShell install shape — `irm` the script, `iex` it,
-the way uv and Chocolatey document it — wrapped in `powershell -NoProfile
--Command` so the same line works in Command Prompt, Windows PowerShell 5.1 and
-PowerShell 7. The script itself never lands on disk: it is fetched and run in
-memory. The URL is raw GitHubusercontent, so it serves whatever is on `main`
-the moment it is pushed.
+That is the standard PowerShell install shape — fetch the script and `iex` it,
+the way uv and Chocolatey document it, including their `-ExecutionPolicy
+Bypass` wrapper — so the same line works in Command Prompt, Windows PowerShell
+5.1 and PowerShell 7. The fetched text is joined into a single string before
+`iex` sees it, so the whole file runs once on every host: piping `irm` straight
+into `iex` re-invokes `iex` once per line on some hosts, which is what produces
+the "empty string" and fragment parse errors. The script itself never lands on
+disk. The URL is raw GitHubusercontent, so it serves whatever is on `main` the
+moment it is pushed.
 
 Running it again updates the copy in place — the app may be open; it picks the
 new version up next time it starts.

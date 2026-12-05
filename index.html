@@ -27,16 +27,18 @@
 </header>
 <main>
   <h2>One command — Command Prompt or PowerShell</h2>
-  <pre id="cmd">powershell -NoProfile -Command "irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1 | iex"</pre>
+  <pre id="cmd">powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1) -join [char]10)"</pre>
   <button id="copy">Copy</button>
   <p class="note">Paste it into either shell and press Enter. It is the standard
-  PowerShell install shape — <code>irm</code> the script, <code>iex</code> it —
-  wrapped so the same line works in Command Prompt and PowerShell 5.1 and 7.
-  The script never lands on disk. It fetches the installer archive, unpacks it
-  into <code>%LOCALAPPDATA%\Programs\kindling-win</code>, puts a Kindling
-  shortcut in your Downloads folder, starts Kindling, and exits 0 so the window
-  closes itself; a failed install says why and waits for a key. No
-  administrator rights.</p>
+  PowerShell install shape — fetch the script and <code>iex</code> it — with the
+  <code>-ExecutionPolicy Bypass</code> wrapper uv and Chocolatey document, so
+  the same line works in Command Prompt and PowerShell 5.1 and 7. The script
+  never lands on disk, and the fetched text is joined into one string so the
+  whole file runs once. It fetches the installer archive, unpacks it into
+  <code>%LOCALAPPDATA%\Programs\kindling-win</code>, puts a Kindling shortcut
+  in your Downloads folder, starts Kindling, and exits 0 so the window closes
+  itself; a failed install says why and waits for a key. No administrator
+  rights.</p>
 
   <h2>Or without a command</h2>
   <p>On <a href="https://github.com/dennis-kf0rlx/kindling-win">GitHub</a>, click
