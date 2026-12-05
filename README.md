@@ -71,7 +71,8 @@ new version up next time it starts.
 It fetches this repository's archive over HTTPS, unpacks it into
 `%LOCALAPPDATA%\Programs\kindling-win`, puts a **Kindling** shortcut with its
 own flame icon in your Downloads folder, and starts Kindling in a window of
-its own — no administrator rights, no prompts, nothing installed
+its own, unloading the terminal afterwards so Kindling arrives in the
+foreground — no administrator rights, no prompts, nothing installed
 system-wide; a failed install says why and waits for a key.
 `install.ps1` is the whole installer and you can read it before running it;
 the only thing it starts is the program it just installed.

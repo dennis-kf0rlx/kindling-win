@@ -35,7 +35,8 @@
   in-process <code>irm | iex</code>, so there is nothing to bypass. The script
   never lands on disk. It fetches the installer archive, unpacks it into
   <code>%LOCALAPPDATA%\Programs\kindling-win</code>, puts a Kindling shortcut
-  in your Downloads folder, and starts Kindling in a window of its own; a
+  in your Downloads folder, starts Kindling in a window of its own, and
+  unloads the terminal afterwards so Kindling arrives in the foreground; a
   failed install says why and waits for a key. No administrator rights.
   Command Prompt has no <code>irm</code> — from cmd, use the ZIP below.</p>
 

@@ -167,6 +167,8 @@ if ($PYW) {
 } else {
     Start-Process -FilePath (Join-Path $Target 'start-kindling.cmd') -WorkingDirectory $Target
 }
-# No exit call on success: the wrapper this runs under ends with 0, which is
-# what Windows Terminal's closeOnExit needs to remove the tab. A failed
-# install pauses and exits 1 so the reason stays readable.
+# Unload the terminal this ran in once the hand-off is made: a live terminal
+# around the new window keeps it behind, and closing the session after the
+# hand-off lets the focus land on the window that maps next -- Kindling.
+# A failed install pauses and exits 1 so the reason stays readable.
+exit 0

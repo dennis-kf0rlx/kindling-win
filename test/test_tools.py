@@ -292,7 +292,9 @@ def test_the_ps1_installer_mirrors_install_cmd() -> None:
     assert "robocopy" in text and "/E" in text
     assert "WScript.Shell" in text and "Kindling.lnk" in text
     assert "Start-Process" in text and "start-kindling.cmd" in text
-    # failure stays readable: a message, a pause, then exit 1; success ends
-    # without an exit call so the wrapper closes the window with 0
+    # failure stays readable: a message, a pause, then exit 1; success
+    # unloads the terminal after the hand-off so the focus lands on the
+    # window that maps next
     assert "Read-Host" in text
     assert "exit 1" in text
+    assert "exit 0" in text
