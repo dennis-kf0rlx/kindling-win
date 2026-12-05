@@ -9,7 +9,7 @@ def _app_text() -> str:
 
 
 def _method(text: str, name: str) -> str:
-    body = text.split(f"def {name}(self)", 1)[1]
+    body = text.split(f"def {name}", 1)[1]
     return body.split("\n        def ", 1)[0]
 
 
@@ -22,6 +22,8 @@ def test_the_window_raises_itself_on_startup() -> None:
     assert "self.lift()" in body
     assert "self.focus_force()" in body
     assert 'self.attributes("-topmost", True)' in body
+    # raising before the first map does nothing, so it waits for the window
+    assert "winfo_ismapped" in body
 
 
 def test_a_second_launch_still_brings_the_running_window_forward() -> None:

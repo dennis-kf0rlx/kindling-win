@@ -257,17 +257,18 @@ def run_gui(state) -> int:
             self.status.configure(text="Working…")
             return True
 
-        def _raise_to_front(self) -> None:
-            """Come forward: lift, take the keyboard, blink topmost.
+        def _raise_to_front(self, _tries: int = 0) -> None:
+            """Come forward once the window is actually mapped.
 
-            Windows can map a window that a launcher handed off -- the
-            installer, start-kindling.cmd -- behind the terminal that
-            launched it; the brief topmost toggle wins the z-order even
-            when the foreground lock refuses SetForegroundWindow, and
-            focus_force asks for the keyboard once we are in front.
+            A window that a launcher handed off can map behind the terminal
+            that launched it, and raising before the first map does nothing,
+            so wait for the window and then lift, take the keyboard, and
+            blink topmost -- the blink wins the z-order even when the
+            foreground lock refuses SetForegroundWindow.
             """
-            self.deiconify()
-            self.state("normal")          # also when it was minimised
+            if not self.winfo_ismapped() and _tries < 20:
+                self.after(100, self._raise_to_front, _tries + 1)
+                return
             self.lift()
             self.focus_force()
             self.attributes("-topmost", True)

@@ -198,7 +198,19 @@ if (-not $PYW) {
 
 Write-Host ''
 Write-Host '  Starting Kindling now.'
-Start-Process -FilePath $PYW -ArgumentList 'app\main.py' -WorkingDirectory $Target
+$proc = Start-Process -FilePath $PYW -ArgumentList 'app\main.py' -WorkingDirectory $Target -PassThru
+# Let the Kindling window exist before the session ends: a terminal that
+# dies before the window maps leaves the focus to whatever was next in
+# order, and Kindling lands behind it. Poll for the process's window
+# handle, then give it a beat to settle.
+for ($i = 0; $i -lt 100; $i++) {
+    if ($proc.MainWindowHandle -ne 0) { break }
+    Start-Sleep -Milliseconds 100
+    $fresh = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
+    if (-not $fresh) { break }
+    $proc = $fresh
+}
+Start-Sleep -Seconds 1
 # Unload the terminal this ran in once the hand-off is made: a live terminal
 # around the new window keeps it behind, and closing the session after the
 # hand-off lets the focus land on the window that maps next -- Kindling.
