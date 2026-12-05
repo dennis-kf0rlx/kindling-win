@@ -26,7 +26,7 @@ plus a row here and an acceptance run (below).
 - **Unit tests** (`python -m pytest -q`) pass on Linux with Python 3.10, 3.13 and 3.14,
   and on Windows (CI, Python 3.12). They cover the profile validator, the
   download/resume/checksum paths, the `bz2` unpacker, the builder's guards, the
-  worker thread, the flash hand-off and both repository guards.
+  worker thread and both repository guards.
 - **The builder is byte-identical to kindling's.** Built the same stock image
   with kindling 3da318d's `build/make_installer.py` and with
   `kindling_core/builder.py`; both produced
@@ -67,12 +67,9 @@ plus a row here and an acceptance run (below).
 
 ## What has not been checked yet
 
-- The **window itself on Windows** (clicking through the wizard, the file
-  dialogs, the progress display) has not been through a hands-on run. The
-  Windows CI job imports every module and runs the command line, and the GUI is
-  plain Tkinter, but that is not the same as clicking it.
-- The **Rufus hand-off** on a real machine: the app only starts Rufus with the
-  image selected; the write itself is Rufus's.
+- The **window on Windows** has been clicked through on a VM for the pick,
+  build and finish paths; a click-through of every page on real hardware is
+  still ahead.
 - A stick written from an image built by this app booting a physical mini-PC.
 
 These are the four acceptance checks to do before calling a release final:
@@ -80,8 +77,8 @@ These are the four acceptance checks to do before calling a release final:
 1. Build from the 26.7 vga image on Windows; hash equals the reference above.
 2. No UAC prompt anywhere; nothing in Task Manager but `python.exe`.
 3. Defender full scan of the folder and the built image: no detections.
-4. Rufus writes the image to a stick; the stick boots and the install halts by
-   itself in about a minute.
+4. You write the image to a stick with a tool of your choice; the stick boots
+   and the install halts by itself in about a minute.
 
 ## Python
 

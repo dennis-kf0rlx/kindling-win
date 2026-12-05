@@ -10,7 +10,7 @@ something trying to hide. This page is the checklist to hold the app to.
 |---|---|
 | HTTPS GET from `pkg.opnsense.org` (or an official mirror) for the OPNsense image and its checksum file | `kindling_core/acquire.py` |
 | Hashes and unpacks that `.bz2` in your Downloads folder | `kindling_core/acquire.py` |
-| Reads and writes ordinary files you choose: the stock image, `installer.img`, `deploy.json` | `kindling_core/builder.py` |
+| Reads and writes ordinary files you choose: the stock image, the built image, `deploy.json` | `kindling_core/builder.py` |
 | Draws a window with Tkinter | `app/` |
 | Puts one shortcut (with `kindling.ico`) in your Downloads folder, starts the app, and exits 0 so the terminal closes itself (it pauses on failure, so the reason stays readable), when you use the one-command install | `install.cmd`, `install.ps1` |
 

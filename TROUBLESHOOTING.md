@@ -7,11 +7,10 @@ include those when reporting a bug, they are not shown by default.
 
 ## Getting the files
 
-**The install URL does not download anything.**
-`dennis-kf0rlx.github.io` is a separate host from `github.com`, and some
-networks — school, work, a filtered router — block it while leaving GitHub
-alone. Use the fallback in the README (the same file on
-`raw.githubusercontent.com`), or the ZIP download.
+**The install line does not download anything.**
+It fetches `install.ps1` from `raw.githubusercontent.com`; some networks —
+school, work, a filtered router — block that host. Use the ZIP download
+(**Code → Download ZIP** on the project page); the result is the same folder.
 
 **`curl.exe` says it is not a command.**
 It ships with Windows 10 (1803 and newer) and Windows 11. If it is missing, use
@@ -117,7 +116,7 @@ The file you picked is not the unpacked `.img`. The download arrives as
 pick the `.img`.
 
 **"is already a kindling installer"**
-You pointed the app at a previously built `installer.img`. It cannot be built
+You pointed the app at a previously built kindling image. It cannot be built
 again — the original `/etc/rc` would be lost. Choose the stock OPNsense image
 instead.
 
@@ -134,7 +133,7 @@ change the destination.
 
 **The build stops at the copy step, or the file is half-written.**
 Stopping cancels safely and deletes the partial file. If the app was killed,
-delete `installer.img` and any `installer.img.part` and build again.
+delete the output file and its `.part` twin and build again.
 
 **"the output would overwrite the original image"**
 Choose a different output name; the stock image is never written to.

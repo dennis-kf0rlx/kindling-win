@@ -1,4 +1,4 @@
-"""Step 3: build installer.img, and watch it happen."""
+"""Step 3: build the installer image, and watch it happen."""
 from __future__ import annotations
 
 import json

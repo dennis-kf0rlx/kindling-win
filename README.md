@@ -129,6 +129,9 @@ the default settings.
 
 ## Step 4: install
 
+First write the image to the stick with a tool of your choice — the app builds
+the image and stops there; it never touches the stick itself.
+
 1. Switch the firewall PC off, plug the stick in, switch it on.
 2. Press the boot-menu key immediately — usually **F12**, **F11**, **F10** or
    **Esc** — and choose the USB stick.
