@@ -69,10 +69,16 @@ if (-not $RC) {
     # re-runs the installer to update.
     if (-not (Test-Path $Target)) { New-Item -ItemType Directory -Path $Target | Out-Null }
     if (-not (Test-Path $Target)) { $RC = 'copy' }
-    # $null = and not a pipe: in a pipeline $? would be Out-Null's, and a
-    # missing robocopy would leave $LASTEXITCODE stale from the last command.
-    $null = robocopy $Src $Target /E /NFL /NDL /NJH /NJS
-    if (-not $?) { $RC = 'copy' } elseif ($LASTEXITCODE -ge 8) { $RC = 'copy' }
+    # robocopy's exit codes 0-7 are success (1 means files were copied); only
+    # 8 and up are errors. The automatic success-status variable must not gate
+    # this: it is False for any nonzero native exit, which failed every real
+    # update on the VM. $null = and not a pipe, so $LASTEXITCODE stays
+    # robocopy's own.
+    if (-not $RC -and -not (Get-Command robocopy -ErrorAction SilentlyContinue)) { $RC = 'copy' }
+    if (-not $RC) {
+        $null = robocopy $Src $Target /E /NFL /NDL /NJH /NJS
+        if ($LASTEXITCODE -ge 8) { $RC = 'copy' }
+    }
 }
 
 Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue

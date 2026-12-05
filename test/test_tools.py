@@ -276,6 +276,15 @@ def test_the_ps1_installer_keeps_the_boring_promises() -> None:
         assert banned not in text, banned
 
 
+def test_the_ps1_installer_reads_robocopy_exit_codes_not_dollar_question() -> None:
+    # robocopy exits 1 on a successful copy and $? is False for any nonzero
+    # native exit, so gating the copy on $? failed every real update (VM,
+    # 2026-12-05); only 8 and up are robocopy errors
+    text = _ps1_text()
+    assert "$?" not in text
+    assert "$LASTEXITCODE -ge 8" in text
+
+
 def test_the_ps1_installer_mirrors_install_cmd() -> None:
     text = _ps1_text()
     # same target, same archive check, same copy-over-never-replace, same
