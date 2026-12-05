@@ -120,6 +120,10 @@ if (-not $RC) {
             $Sc.Arguments = 'app\main.py'
         } else {
             $Sc.TargetPath = Join-Path $Target 'start-kindling.cmd'
+            # clear, never inherit: CreateShortcut on an existing .lnk keeps
+            # whatever arguments an older version wrote, and a stale
+            # "app\main.py" reaches the launcher as a second script argument
+            $Sc.Arguments = ''
         }
         $Sc.WorkingDirectory = $Target
         $Sc.IconLocation = (Join-Path $Target 'kindling.ico')

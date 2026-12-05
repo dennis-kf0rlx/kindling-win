@@ -112,7 +112,7 @@ if not defined PYW if not errorlevel 1 for /f "delims=" %%P in ('where pythonw.e
 set "SHORTCUT="
 if not defined RC if defined PYW powershell -NoProfile -Command "$d=Join-Path $env:USERPROFILE 'Downloads';if(-not(Test-Path $d)){New-Item -ItemType Directory -Path $d|Out-Null};$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%PYW%';$s.Arguments='app\main.py';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
 if not defined RC if defined PYW if errorlevel 1 set "SHORTCUT=1"
-if not defined RC if not defined PYW powershell -NoProfile -Command "$d=Join-Path $env:USERPROFILE 'Downloads';if(-not(Test-Path $d)){New-Item -ItemType Directory -Path $d|Out-Null};$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%TARGET%\start-kindling.cmd';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
+if not defined RC if not defined PYW powershell -NoProfile -Command "$d=Join-Path $env:USERPROFILE 'Downloads';if(-not(Test-Path $d)){New-Item -ItemType Directory -Path $d|Out-Null};$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%TARGET%\start-kindling.cmd';$s.Arguments='';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
 if not defined RC if not defined PYW if errorlevel 1 set "SHORTCUT=1"
 
 if defined RC echo.

@@ -227,6 +227,10 @@ def test_launcher_pythonw_path_closes_the_window() -> None:
     low = block.lower()
     assert 'if not "%rc%"=="0" pause' in low
     assert "endlocal & exit /b %rc%" in low
+    # the launcher never forwards its own arguments: a shortcut that carries
+    # a stale "app\main.py" would reach the app as a second script argument
+    # and argparse would kill a console-less pythonw silently (VM, 2026-12-05)
+    assert "%*" not in block
 
 
 # -- the documented one-liner ----------------------------------------------
