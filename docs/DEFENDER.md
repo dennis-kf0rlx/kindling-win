@@ -33,9 +33,12 @@ something trying to hide. This page is the checklist to hold the app to.
 
 The one-command install is the one deliberate download-and-run in this
 project, and it is separate from the app: the documented line fetches
-`install.ps1` from raw GitHubusercontent and runs it in memory — the `irm |
-iex` pattern winutil, uv and Chocolatey document — so no script is written to
-disk and SmartScreen has no new downloaded file to flag. The script fetches this
+`install.ps1` from raw GitHubusercontent and runs it in memory — `irm`
+fetches, `iex` executes, the pair winutil, uv and Chocolatey use, with an
+explicit join into one string because piping `irm` straight into `iex`
+re-invokes `iex` once per object on some Windows PowerShell 5.1 hosts — so no
+script is written to disk and SmartScreen has no new downloaded file to flag.
+The script fetches this
 repository's archive, checks that it is an archive, and unpacks it with
 Windows' own `tar.exe` into `%LOCALAPPDATA%\Programs`. It runs none of the
 downloaded code, needs no administrator rights, and is a file you can read

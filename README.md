@@ -53,15 +53,19 @@ Pick either way; both end with the same source on your disk.
 **One command.** Paste this into a Command Prompt or a PowerShell window:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1) -join [char]10)"
 ```
 
 That is the standard PowerShell install line — `irm` the script, `iex` it —
-the same shape winutil, uv and Chocolatey document, with the
-`-ExecutionPolicy Bypass` wrapper so the same line works in Command Prompt,
-Windows PowerShell 5.1 and PowerShell 7. The script itself never lands on
-disk. The URL is raw GitHubusercontent, so it serves whatever is on `main`
-the moment it is pushed.
+the same pair winutil, uv and Chocolatey use, with the `-ExecutionPolicy
+Bypass` wrapper so the same line works in Command Prompt, Windows PowerShell
+5.1 and PowerShell 7. The `-join [char]10` is not decoration: on the test VM,
+Windows PowerShell 5.1 emitted the fetched text as several objects, and piping
+`irm` straight into `iex` re-invoked `iex` once per object — blank lines
+became "empty string" errors and brace lines became parse errors. Joining
+first makes `iex` run the whole file exactly once on every host. The script
+itself never lands on disk. The URL is raw GitHubusercontent, so it serves
+whatever is on `main` the moment it is pushed.
 
 Running it again updates the copy in place — the app may be open; it picks the
 new version up next time it starts.
