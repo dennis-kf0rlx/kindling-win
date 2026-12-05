@@ -23,10 +23,6 @@ class StartPage(Page):
              "Pick the OPNsense download, choose your network settings, and "
              "kindling makes the installer image for you.",
              self._build_new),
-            ("I already have installer.img",
-             "Skip the build and go straight to the instructions for writing "
-             "the stick.",
-             self._already_built),
             ("Check a file",
              "Look at a finished installer image and say whether it is complete.",
              self._check),
@@ -46,11 +42,6 @@ class StartPage(Page):
     def _build_new(self) -> None:
         self.app.reset_flow()
         self.go("image")
-
-    def _already_built(self) -> None:
-        if not self.app.state.output or not self.app.state.output.is_file():
-            self.app.pick_output()
-        self.go("flash")
 
     def _check(self) -> None:
         self.app.check_file()

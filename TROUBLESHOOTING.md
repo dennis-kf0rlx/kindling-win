@@ -66,7 +66,7 @@ Reinstall Python (or choose *Modify*) and make sure **tcl/tk and IDLE** is
 ticked. On Linux, install `python3-tk`.
 
 **`python app\main.py --cli doctor`** tells you what this PC has: Python
-version, tkinter, free space, cached images and whether Rufus was found.
+version, tkinter, free space and cached images.
 
 **"start-kindling.cmd is not recognized as the name of a cmdlet…"**
 PowerShell will not run a program from the current folder by name. Type
@@ -141,19 +141,6 @@ Choose a different output name; the stock image is never written to.
 
 ## The stick
 
-**Windows asks whether Rufus may make changes, and I said no.**
-Rufus needs administrator rights to write a stick, so Windows raises its usual
-prompt when the app starts it. Click **Open Rufus with this image** again and
-answer **Yes**; declining only means Rufus never starts.
-
-**Rufus is not found.**
-Download it from <https://rufus.ie/> (a single `.exe`, no installer). Run it,
-click **SELECT**, choose the `installer.img` the app built, pick the stick,
-**START**.
-
-**Rufus says the image is not an ISO.**
-That is expected. Accept **DD Image** mode.
-
 **The PC does not boot from the stick.**
 - Press the boot-menu key (F12/F11/F10/Esc) *during* the first second of power-on.
 - Try another USB port, ideally one on the back of the machine.
@@ -172,5 +159,5 @@ installed system. On real hardware, unplug the stick when the PC switches off.
 See [docs/DEFENDER.md](docs/DEFENDER.md) for exactly what this program does and
 does not do, and how to check a warning instead of clicking past it. The short
 version: the app downloads one file from opnsense.org, writes files in your own
-folders, and starts Rufus. It never asks for administrator rights, never opens a
+folders. It never asks for administrator rights, never opens a
 disk device, and never runs anything it downloaded.

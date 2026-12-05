@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 from tkinter import messagebox, ttk
 
@@ -39,16 +42,13 @@ class BuildPage(Page):
         nav = self.nav = ttk.Frame(self.app.nav)
         
         ttk.Button(nav, text="Back", command=self.back).pack(side="left")
-        self.cancel_button = ttk.Button(nav, text="Stop", command=self.stop)
-        self.cancel_button.pack(side="left", padx=(10, 0))
-        self.folder_button = ttk.Button(nav, text="Open the folder",
+        self.exit_button = ttk.Button(nav, text="Exit",
+                                      command=self.app.on_close)
+        self.exit_button.pack(side="left", padx=(10, 0))
+        self.folder_button = ttk.Button(nav, text="Open Folder & Exit",
                                         command=self.open_folder)
         self.folder_button.pack(side="left", padx=(10, 0))
         self.retry_button = ttk.Button(nav, text="Try again", command=self.start)
-        self.next_button = ttk.Button(nav, text="Next: write the stick →",
-                                      style="Blocked.TButton",
-                                      command=lambda: self.go("flash"))
-        self.next_button.pack(side="right")
 
     # -- lifecycle --------------------------------------------------------
     def on_show(self) -> None:
@@ -104,8 +104,6 @@ class BuildPage(Page):
         self.headline.configure(text="Working…")
         self.detail.configure(text="")
         self.retry_button.pack_forget()
-        self.block_next()
-        self.cancel_button.state(["!disabled"])
         self.running = True
         self.built_from = self.fingerprint()
 
@@ -133,32 +131,19 @@ class BuildPage(Page):
         self.detail.configure(
             text=f"Saved in {result.output.parent}\n"
                  f"SHA-256 {result.sha256}\n\n"
-                 f"The file is complete and checked. Next, write it to a USB stick.")
-        self.cancel_button.state(["disabled"])
-        self.allow_next()
+                 f"The file is complete and checked.")
         self.refresh_checklist()
-
-    # -- the gate on the way forward ---------------------------------------
-    def allow_next(self) -> None:
-        self.next_button.configure(style="Ready.TButton")
-        self.next_button.state(["!disabled"])
-
-    def block_next(self) -> None:
-        self.next_button.configure(style="Blocked.TButton")
-        self.next_button.state(["disabled"])
 
     def failed(self, message: str) -> None:
         self.running = False
         self.headline.configure(text="The build did not finish")
         self.detail.configure(text=message)
-        self.cancel_button.state(["disabled"])
         self.retry_button.pack(side="left", padx=(10, 0), before=self.folder_button)
 
     def stopped(self) -> None:
         self.running = False
         self.headline.configure(text="Stopped")
         self.detail.configure(text="Nothing was changed.")
-        self.cancel_button.state(["disabled"])
         self.retry_button.pack(side="left", padx=(10, 0), before=self.folder_button)
 
     def stop(self) -> None:
@@ -170,13 +155,18 @@ class BuildPage(Page):
     # -- buttons ----------------------------------------------------------
     def open_folder(self) -> None:
         target = self.app.state.output
-        if target:
-            from .. import flash_assist
-
-            flash_assist.open_folder(Path(target))
-        else:
+        if not target:
             messagebox.showinfo("Nothing built yet",
                                 "Build the image first; then this opens the folder.")
+            return
+        folder = target.parent if target.is_file() else target
+        if sys.platform == "win32":
+            os.startfile(str(folder))  # noqa: S606 - the documented way on Windows
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", str(folder)])
+        else:
+            subprocess.Popen(["xdg-open", str(folder)])
+        self.app.on_close()
 
     def back(self) -> None:
         if self.running:

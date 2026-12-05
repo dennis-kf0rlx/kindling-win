@@ -19,7 +19,7 @@ plus a row here and an acceptance run (below).
 
 | version | state |
 |---|---|
-| 0.1.0 | the wizard, the downloader, the builder and the Rufus hand-off |
+| 0.1.0 | the wizard, the downloader and the builder |
 
 ## What has been checked
 

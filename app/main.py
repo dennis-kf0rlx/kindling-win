@@ -70,8 +70,6 @@ def run_gui(state) -> int:
     from app.widgets.logpane import LogPane
     from app.worker import Worker
     from app.pages.build import BuildPage
-    from app.pages.done import DonePage
-    from app.pages.flash import FlashPage
     from app.pages.image import ImagePage
     from app.pages.settings import SettingsPage
     from app.pages.start import StartPage
@@ -86,8 +84,7 @@ def run_gui(state) -> int:
 
     class KindlingApp(tk.Tk):
         PAGES = {"start": StartPage, "image": ImagePage,
-                 "settings": SettingsPage, "build": BuildPage,
-                 "flash": FlashPage, "done": DonePage}
+                 "settings": SettingsPage, "build": BuildPage}
 
         def __init__(self, wizard_state) -> None:
             super().__init__()
@@ -447,13 +444,6 @@ def doctor() -> int:
         ok = False
     image = acquire.download_dir() / releases.img_name()
     print(f"image       : {image} ({'present' if image.is_file() else 'not downloaded yet'})")
-    writers = []
-    for name, finder in (("Rufus", "find_rufus"),):
-        from app import flash_assist
-
-        found = getattr(flash_assist, finder)()
-        writers.append(f"{name}: {found}" if found else f"{name}: not found")
-    print("writers     : " + "; ".join(writers))
     print("result      : " + ("ready" if ok else "problems above"))
     return 0 if ok else 1
 

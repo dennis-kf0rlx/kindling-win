@@ -11,7 +11,6 @@ something trying to hide. This page is the checklist to hold the app to.
 | HTTPS GET from `pkg.opnsense.org` (or an official mirror) for the OPNsense image and its checksum file | `kindling_core/acquire.py` |
 | Hashes and unpacks that `.bz2` in your Downloads folder | `kindling_core/acquire.py` |
 | Reads and writes ordinary files you choose: the stock image, `installer.img`, `deploy.json` | `kindling_core/builder.py` |
-| Starts Rufus, if installed, with the image path as an argument | `app/flash_assist.py` |
 | Draws a window with Tkinter | `app/` |
 | Puts one shortcut (with `kindling.ico`) in your Downloads folder, starts the app, and exits 0 so the terminal closes itself (it pauses on failure, so the reason stays readable), when you use the one-command install | `install.cmd`, `install.ps1` |
 
@@ -19,7 +18,7 @@ something trying to hide. This page is the checklist to hold the app to.
 
 - **No administrator rights, no UAC.** There is no elevation code at all.
 - **No raw disk access.** No `\\.\PhysicalDrive`, no device handles, no volume
-  locking, no wiping. That is Rufus's job, with Rufus's signature on it.
+  locking, no wiping.
 - **No self-update, no scheduled task, no registry keys, no startup entries.**
 - **No `pip install`, no downloads of programs, no `curl | shell`.** The one
   program that can be installed is Python itself, by the launcher, with

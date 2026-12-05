@@ -17,14 +17,12 @@ can read, run, and check.
    LAN address.
 3. Builds the installer image — `OPN-image-<stamp>.img` by default — and shows
    you every step while it works.
-4. Walks you through writing that file to a USB stick with Rufus.
 
 ## What it deliberately does not do
 
 - **It does not write to the USB stick itself.** Opening a raw disk from a
   script is exactly the behaviour antivirus software exists to stop, and one
-  wrong click erases the wrong disk. Rufus is signed, well known, and does this
-  one job properly — the app starts it with the image already selected.
+  wrong click erases the wrong disk.
 - **It does not ask for administrator rights.** There is no UAC prompt.
 - **It does not install anything.** No Python packages, no 7-Zip, no drivers.
   The only exception is the one you are asked about: if Python is missing, the
@@ -45,7 +43,6 @@ to do if Windows shows a warning anyway.
   else. (`python.org` works too: tick **Add python.exe to PATH**.)
 - The OPNsense **vga** image (the app can download it) — about 470 MB
 - A USB stick of 4 GB or more. Everything on it will be erased.
-- [Rufus](https://rufus.ie/) (a single small `.exe`, no installer)
 
 ## Step 1: get the files
 
@@ -130,16 +127,7 @@ beside them. The original download is never modified, and
 nothing is remembered between runs: each launch starts with no image chosen and
 the default settings.
 
-## Step 4: write the stick
-
-- Plug the stick in. **Everything on it will be erased.**
-- Click **Open Rufus with this image**. If Rufus is not installed, get it from
-  <https://rufus.ie/> and choose the image shown on screen.
-- In Rufus, pick the stick under **Device**, check the size, click **START**,
-  then **OK**. Rufus warns the image is not an ISO and offers **DD Image**
-  mode — accept that.
-
-## Step 5: install
+## Step 4: install
 
 1. Switch the firewall PC off, plug the stick in, switch it on.
 2. Press the boot-menu key immediately — usually **F12**, **F11**, **F10** or
@@ -184,8 +172,8 @@ python app\main.py --cli build --base OPNsense-26.7-vga-amd64.img --output insta
 python app\main.py --cli verify --file installer.img
 ```
 
-`doctor` reports the Python version, tkinter, free space and whether Rufus was
-found. `--cli` paths are useful on any OS; the GUI is Windows-first but runs
+`doctor` reports the Python version, tkinter, free space and whether the
+image is cached. `--cli` paths are useful on any OS; the GUI is Windows-first but runs
 wherever Tkinter does.
 
 ## Before you plug it in
