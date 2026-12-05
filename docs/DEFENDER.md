@@ -13,7 +13,7 @@ something trying to hide. This page is the checklist to hold the app to.
 | Reads and writes ordinary files you choose: the stock image, `installer.img`, `deploy.json` | `kindling_core/builder.py` |
 | Starts Rufus, if installed, with the image path as an argument | `app/flash_assist.py` |
 | Draws a window with Tkinter | `app/` |
-| Puts one shortcut (with `kindling.ico`) in your Downloads folder, starts the app, and exits 0 so the terminal closes itself (it pauses on failure, so the reason stays readable), when you use the one-command install | `install.cmd` |
+| Puts one shortcut (with `kindling.ico`) in your Downloads folder, starts the app, and exits 0 so the terminal closes itself (it pauses on failure, so the reason stays readable), when you use the one-command install | `install.cmd`, `install.ps1` |
 
 ## What it never does
 
@@ -31,13 +31,16 @@ something trying to hide. This page is the checklist to hold the app to.
 - **`ctypes` in exactly one file**, `app/dpi.py`, and only to tell Windows the
   window can scale itself.
 
-The optional one-command install (`install.cmd`, downloaded with `curl`) is the
-one deliberate download-and-run in this project, and it is separate from the
-app: it fetches this repository's archive, checks that it is an archive, and
-unpacks it with Windows' own `tar.exe` into `%LOCALAPPDATA%\Programs`. It runs
-none of the downloaded code, needs no administrator rights, and is a file you
-can read before you run it. If that shape is not to your taste, use the ZIP
-download — the result is identical.
+The one-command install is the one deliberate download-and-run in this
+project, and it is separate from the app: the documented line fetches
+`install.ps1` from raw GitHubusercontent and runs it in memory — the `irm |
+iex` pattern uv and Chocolatey document — so no script is written to disk and
+SmartScreen has no new downloaded file to flag. The script fetches this
+repository's archive, checks that it is an archive, and unpacks it with
+Windows' own `tar.exe` into `%LOCALAPPDATA%\Programs`. It runs none of the
+downloaded code, needs no administrator rights, and is a file you can read
+before running it. The ZIP download runs the same install from `install.cmd`,
+with no in-memory step at all — the result is identical.
 
 Two scripts in `tools/` enforce this in CI:
 `tools/no_binaries.py` (no compiled or packed files in the repository) and

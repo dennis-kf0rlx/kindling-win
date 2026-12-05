@@ -231,11 +231,9 @@ def test_launcher_pythonw_path_closes_the_window() -> None:
 
 # -- the documented one-liner ----------------------------------------------
 _ONE_LINER = (
-    'cmd /c "curl.exe -fsSL -o %TEMP%\\kindling-install.cmd '
-    "https://dennis-kf0rlx.github.io/kindling-win/install.cmd "
-    "& if errorlevel 1 (echo. & echo   Kindling: the installer could not be downloaded. "
-    "& echo   Check the connection and try again, or get the ZIP from GitHub. "
-    "& pause & cmd /c exit 1) else call %TEMP%\\kindling-install.cmd\""
+    'powershell -NoProfile -Command "irm '
+    'https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1'
+    ' | iex"'
 )
 
 
@@ -243,17 +241,46 @@ def test_the_documented_one_liner_is_the_same_in_both_places() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     assert _ONE_LINER in readme
-    # the page copies the text out of a <pre>, so & is stored escaped
-    assert _ONE_LINER.replace("&", "&amp;") in html
+    # the line has no & in it, so the page needs no HTML escaping
+    assert _ONE_LINER in html
 
 
-def test_the_one_liner_reports_failure_and_closes_on_success() -> None:
-    # a failed download says so, waits for a key, and exits non-zero; nothing
-    # old is run because the call only happens in the else branch
-    assert "if errorlevel 1" in _ONE_LINER
-    assert "pause" in _ONE_LINER and _ONE_LINER.count("pause") == 1
-    assert "cmd /c exit 1" in _ONE_LINER
-    assert "else call %TEMP%\\kindling-install.cmd" in _ONE_LINER
-    # the success path has no pause: the wrapper's exit code is the
-    # installer's, so the terminal closes cleanly with 0
-    assert "&&" not in _ONE_LINER
+def test_the_one_liner_is_the_standard_powershell_shape() -> None:
+    # irm the script, iex it -- the uv/Chocolatey pattern -- wrapped so the
+    # same line works in Command Prompt, Windows PowerShell 5.1 and 7
+    assert _ONE_LINER.startswith("powershell -NoProfile -Command ")
+    assert "| iex" in _ONE_LINER
+    # the policy-bypass and download-to-temp-file shapes stay out: a string
+    # iex needs no ExecutionPolicy change, and nothing is left on disk
+    assert "Bypass" not in _ONE_LINER
+    assert "curl" not in _ONE_LINER.lower()
+    assert "%TEMP%" not in _ONE_LINER
+
+
+# -- install.ps1 ------------------------------------------------------------
+def _ps1_text() -> str:
+    return (ROOT / "install.ps1").read_text(encoding="utf-8", errors="replace")
+
+
+def test_the_ps1_installer_keeps_the_boring_promises() -> None:
+    # the shipped script itself stays lint-clean: the iex lives only in the
+    # documented one-liner (docs are not scanned), never inside the script
+    text = _ps1_text().lower()
+    for banned in ("runas", "executionpolicy", "iex", "invoke-expression",
+                   "stop-process", "taskkill", "terminateprocess"):
+        assert banned not in text, banned
+
+
+def test_the_ps1_installer_mirrors_install_cmd() -> None:
+    text = _ps1_text()
+    # same target, same archive check, same copy-over-never-replace, same
+    # shortcut and hand-off
+    assert r"Programs\kindling-win" in text
+    assert "tar.exe -tf" in text
+    assert "robocopy" in text and "/E" in text
+    assert "WScript.Shell" in text and "Kindling.lnk" in text
+    assert "Start-Process" in text and "start-kindling.cmd" in text
+    # failure stays readable: a message, a pause, then exit 1; success ends
+    # without an exit call so the wrapper closes the window with 0
+    assert "Read-Host" in text
+    assert "exit 1" in text

@@ -52,29 +52,27 @@ Pick either way; both end with the same source on your disk.
 
 **One command.** Paste this into a Command Prompt or a PowerShell window:
 
-```bat
-cmd /c "curl.exe -fsSL -o %TEMP%\kindling-install.cmd https://dennis-kf0rlx.github.io/kindling-win/install.cmd & if errorlevel 1 (echo. & echo   Kindling: the installer could not be downloaded. & echo   Check the connection and try again, or get the ZIP from GitHub. & pause & cmd /c exit 1) else call %TEMP%\kindling-install.cmd"
+```powershell
+powershell -NoProfile -Command "irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1 | iex"
 ```
 
-It runs inside `cmd`, so it behaves the same in Windows PowerShell 5.1 and 7,
-and a failed download says so, waits for a key, and stops before anything old
-is run.
-
-The URL is the project's own GitHub Pages site, so it is short enough to type
-and it always serves whatever is on `main`. (If `github.io` is filtered on your
-network, the same file is at
-`https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.cmd`.)
+That is the standard PowerShell install shape — `irm` the script, `iex` it,
+the way uv and Chocolatey document it — wrapped in `powershell -NoProfile
+-Command` so the same line works in Command Prompt, Windows PowerShell 5.1 and
+PowerShell 7. The script itself never lands on disk: it is fetched and run in
+memory. The URL is raw GitHubusercontent, so it serves whatever is on `main`
+the moment it is pushed.
 
 Running it again updates the copy in place — the app may be open; it picks the
 new version up next time it starts.
 
-That fetches this repository's archive over HTTPS, unpacks it into
-`%LOCALAPPDATA%\Programs\kindling-win`, puts a **Kindling** shortcut with
-its own flame icon in your Downloads folder, starts Kindling, and exits with a
-code the terminal can act on, so it closes cleanly on success — no
-administrator rights, no prompts, nothing installed system-wide. `install.cmd` is the whole installer and is about 60 lines of batch
-you can read before running it; the only thing it starts is the program it just
-installed.
+It fetches this repository's archive over HTTPS, unpacks it into
+`%LOCALAPPDATA%\Programs\kindling-win`, puts a **Kindling** shortcut with its
+own flame icon in your Downloads folder, starts Kindling, and exits 0 so the
+terminal closes itself — no administrator rights, no prompts, nothing
+installed system-wide; a failed install says why and waits for a key.
+`install.ps1` is the whole installer and you can read it before running it;
+the only thing it starts is the program it just installed.
 
 **Or the ZIP.** On GitHub, click **Code → Download ZIP**, then right-click the
 download and choose **Extract All**. Put the folder anywhere you like — your
