@@ -37,8 +37,9 @@ echo     - winget is missing or could not install it: get Python from
 echo       https://www.python.org/downloads/windows/ and tick
 echo       "Add python.exe to PATH".
 echo.
-pause
-endlocal & exit /b 1
+echo   This window closes in 10 seconds.
+timeout /t 10 /nobreak >nul
+endlocal & exit /b 0
 
 :cancelled
 echo.
@@ -46,8 +47,9 @@ echo   Nothing was installed and nothing was changed.
 echo   Python 3.10+ is available from https://www.python.org/downloads/windows/
 echo   (tick "Add python.exe to PATH" on the first screen).
 echo.
-pause
-endlocal & exit /b 1
+echo   This window closes in 10 seconds.
+timeout /t 10 /nobreak >nul
+endlocal & exit /b 0
 
 :run
 rem Run the window with pythonw, so Windows does not leave a console window

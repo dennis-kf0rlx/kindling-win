@@ -53,11 +53,12 @@ Pick either way; both end with the same source on your disk.
 **One command.** Paste this into a Command Prompt or a PowerShell window:
 
 ```bat
-cmd /c "curl.exe -fsSL -o %TEMP%\kindling-install.cmd https://dennis-kf0rlx.github.io/kindling-win/install.cmd && call %TEMP%\kindling-install.cmd"
+cmd /c "curl.exe -fsSL -o %TEMP%\kindling-install.cmd https://dennis-kf0rlx.github.io/kindling-win/install.cmd & if errorlevel 1 (echo. & echo   Kindling: the installer could not be downloaded. & echo   Check the connection and try again, or get the ZIP from GitHub. & pause & cmd /c exit 1) else call %TEMP%\kindling-install.cmd"
 ```
 
-It runs inside `cmd`, so `&&` behaves here on Windows PowerShell 5.1 too, and a
-failed download stops before anything old is run.
+It runs inside `cmd`, so it behaves the same in Windows PowerShell 5.1 and 7,
+and a failed download says so, waits for a key, and stops before anything old
+is run.
 
 The URL is the project's own GitHub Pages site, so it is short enough to type
 and it always serves whatever is on `main`. (If `github.io` is filtered on your
@@ -69,9 +70,9 @@ new version up next time it starts.
 
 That fetches this repository's archive over HTTPS, unpacks it into
 `%LOCALAPPDATA%\Programs\kindling-win`, puts a **Kindling** shortcut with
-its own flame icon in your Downloads folder, starts Kindling, and closes the
-terminal it ran in — no administrator rights, no prompts, nothing installed
-system-wide. `install.cmd` is the whole installer and is about 60 lines of batch
+its own flame icon in your Downloads folder, starts Kindling, and exits with a
+code the terminal can act on, so it closes cleanly on success — no
+administrator rights, no prompts, nothing installed system-wide. `install.cmd` is the whole installer and is about 60 lines of batch
 you can read before running it; the only thing it starts is the program it just
 installed.
 
@@ -93,8 +94,8 @@ just run `python app\main.py`.)
 A window opens, and nothing else: the launcher hands off to `pythonw.exe`, so no
 console window is left behind. Only one Kindling window can run at a time —
 starting it again brings the open one to the front instead of opening a second. If the app ever fails to start, run
-`start-kindling.cmd` from a Command Prompt and the console stays open with the
-reason.
+`start-kindling.cmd` from a Command Prompt and the console shows the reason;
+when the app itself is what failed, it stays open until you press a key.
 
 If Python is missing, the launcher asks *"Install the latest Python now?
 [y/N]"*. `y` installs it with winget and carries on; `n` changes nothing and

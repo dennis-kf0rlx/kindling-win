@@ -27,14 +27,15 @@
 </header>
 <main>
   <h2>One command — Command Prompt or PowerShell</h2>
-  <pre id="cmd">cmd /c "curl.exe -fsSL -o %TEMP%\kindling-install.cmd https://dennis-kf0rlx.github.io/kindling-win/install.cmd &amp;&amp; call %TEMP%\kindling-install.cmd"</pre>
+  <pre id="cmd">cmd /c "curl.exe -fsSL -o %TEMP%\kindling-install.cmd https://dennis-kf0rlx.github.io/kindling-win/install.cmd &amp; if errorlevel 1 (echo. &amp; echo   Kindling: the installer could not be downloaded. &amp; echo   Check the connection and try again, or get the ZIP from GitHub. &amp; pause &amp; cmd /c exit 1) else call %TEMP%\kindling-install.cmd"</pre>
   <button id="copy">Copy</button>
   <p class="note">Paste it into either shell and press Enter. It runs inside
-  <code>cmd</code>, so the <code>&amp;&amp;</code> works on Windows PowerShell 5.1 as well as 7,
-  and a failed download stops before anything old is run. It fetches the
-  installer, unpacks it into <code>%LOCALAPPDATA%\Programs\kindling-win</code>, and
-  puts a Kindling shortcut in your Downloads folder, starts Kindling, and
-  closes the window it ran in. No administrator rights.</p>
+  <code>cmd</code>, so it behaves the same in Windows PowerShell 5.1 as well as 7;
+  a failed download says so, waits for a key, and stops before anything old is
+  run. It fetches the installer, unpacks it into
+  <code>%LOCALAPPDATA%\Programs\kindling-win</code>, and puts a Kindling
+  shortcut in your Downloads folder, starts Kindling, and exits with a code the
+  window can act on, so it closes cleanly on success. No administrator rights.</p>
 
   <h2>Or without curl</h2>
   <p>On <a href="https://github.com/dennis-kf0rlx/kindling-win">GitHub</a>, click

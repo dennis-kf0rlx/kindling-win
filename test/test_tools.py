@@ -124,15 +124,32 @@ def test_the_installer_puts_a_shortcut_in_downloads() -> None:
     assert "Join-Path $env:USERPROFILE 'Downloads'" in text
 
 
-def test_the_installer_starts_the_app_and_closes_the_terminal() -> None:
+def test_the_installer_starts_the_app_and_never_kills_a_process() -> None:
     text = _installer_text()
     # the app it just installed is started, detached, from the install folder
     assert 'start "" /D "%TARGET%" "%PYW%" "app\\main.py"' in text
-    # the terminal is closed only when it is the calling shell -- cmd,
-    # powershell or pwsh -- never anything else
-    assert "Get-CimInstance Win32_Process" in text
-    assert "Stop-Process -Id $b -Force" in text
-    assert "'cmd','powershell','pwsh'" in text
+    # nothing is ever killed: a forced kill of the calling shell leaves a dead
+    # tab, and explorer.exe must never be a target. The exit code does the
+    # closing instead -- see test_the_installer_failure_keeps_the_window.
+    low = text.lower()
+    for banned in ("stop-process", "taskkill", "terminateprocess"):
+        assert banned not in low, banned
+
+
+def test_the_installer_failure_keeps_the_window_and_exit_codes() -> None:
+    text = _installer_text()
+    # the failure path is readable: a message, then a pause, then exit 1
+    assert "if defined RC pause" in text
+    assert 'if defined RC set "EXITCODE=1"' in text
+    assert 'if not defined RC set "EXITCODE=0"' in text
+    assert "endlocal & exit /b %EXITCODE%" in text
+    # pause only on the failure path: a successful install must not pause
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.lower().startswith("rem"):
+            continue
+        if "pause" in stripped.lower():
+            assert stripped == "if defined RC pause", line
 
 
 def test_the_icon_is_a_real_icon() -> None:
@@ -159,3 +176,84 @@ def test_the_installer_can_be_redirected(tmp_path: Path) -> None:
     # the target folder and branch are the only knobs, and both are documented
     text = _installer_text()
     assert "%~1" in text and "%~2" in text
+
+
+# -- start-kindling.cmd ----------------------------------------------------
+def _launcher_text() -> str:
+    return (ROOT / "start-kindling.cmd").read_text(encoding="utf-8", errors="replace")
+
+
+def _launcher_block(label: str) -> str:
+    """The lines of the launcher between `label` and the next label."""
+    lines: list[str] = []
+    inside = False
+    for line in _launcher_text().splitlines():
+        if line.strip().lower() == label:
+            inside = True
+            continue
+        if inside and line.startswith(":"):
+            break
+        if inside:
+            lines.append(line)
+    assert lines, f"block {label} not found"
+    return "\n".join(lines)
+
+
+@pytest.mark.parametrize("label", [":installed", ":cancelled"])
+def test_launcher_blocks_close_by_themselves(label: str) -> None:
+    # Every outcome of a first install closes the window unattended: no
+    # pause, exit code 0 so Windows Terminal's closeOnExit removes the tab
+    # (a forced kill leaves a dead tab), and at most a bounded countdown so
+    # the message stays readable.
+    block = _launcher_block(label)
+    low = block.lower()
+    assert "pause" not in low, label
+    assert "exit /b 0" in low, label
+    assert "exit /b 1" not in low, label
+    assert "timeout /t 10 /nobreak >nul" in block, label
+
+
+def test_launcher_pythonw_path_closes_the_window() -> None:
+    block = _launcher_block(":run")
+    lines = [line.strip() for line in block.splitlines() if line.strip()]
+    # pythonw branch: start the app, then exit 0 with no pause anywhere before
+    # it, so the window closes after handing off to the GUI interpreter
+    start = next(i for i, line in enumerate(lines) if line.startswith("start "))
+    for line in lines[: start + 1]:
+        assert "pause" not in line.lower(), line
+    assert any("exit /b 0" in line.lower() for line in lines[start : start + 3])
+    # python.exe fallback: the window stays open only when the app itself
+    # exited non-zero, and the app's exit code is what the script exits with
+    low = block.lower()
+    assert 'if not "%rc%"=="0" pause' in low
+    assert "endlocal & exit /b %rc%" in low
+
+
+# -- the documented one-liner ----------------------------------------------
+_ONE_LINER = (
+    'cmd /c "curl.exe -fsSL -o %TEMP%\\kindling-install.cmd '
+    "https://dennis-kf0rlx.github.io/kindling-win/install.cmd "
+    "& if errorlevel 1 (echo. & echo   Kindling: the installer could not be downloaded. "
+    "& echo   Check the connection and try again, or get the ZIP from GitHub. "
+    "& pause & cmd /c exit 1) else call %TEMP%\\kindling-install.cmd\""
+)
+
+
+def test_the_documented_one_liner_is_the_same_in_both_places() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert _ONE_LINER in readme
+    # the page copies the text out of a <pre>, so & is stored escaped
+    assert _ONE_LINER.replace("&", "&amp;") in html
+
+
+def test_the_one_liner_reports_failure_and_closes_on_success() -> None:
+    # a failed download says so, waits for a key, and exits non-zero; nothing
+    # old is run because the call only happens in the else branch
+    assert "if errorlevel 1" in _ONE_LINER
+    assert "pause" in _ONE_LINER and _ONE_LINER.count("pause") == 1
+    assert "cmd /c exit 1" in _ONE_LINER
+    assert "else call %TEMP%\\kindling-install.cmd" in _ONE_LINER
+    # the success path has no pause: the wrapper's exit code is the
+    # installer's, so the terminal closes cleanly with 0
+    assert "&&" not in _ONE_LINER

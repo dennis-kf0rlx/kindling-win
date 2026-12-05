@@ -13,8 +13,9 @@ rem %LOCALAPPDATA%\Programs\kindling-win.
 rem
 rem It needs no administrator rights, asks no questions, and writes nothing
 rem outside your own profile. It puts the shortcut in your Downloads folder,
-rem starts the program it installed, and closes the terminal it ran in. Read the rest of this
-rem file: it is the whole installer.
+rem starts the program it installed, and exits 0 so the terminal closes itself
+rem (a failed install pauses, so the reason stays readable). Read the rest of
+rem this file: it is the whole installer.
 rem
 rem This file is straight-line on purpose: no labels, no jumps, no multi-line
 rem blocks. raw.githubusercontent.com hands out LF line endings, and cmd.exe
@@ -130,9 +131,9 @@ if not defined RC echo.
 if not defined RC echo   Starting Kindling now.
 if not defined RC if defined PYW start "" /D "%TARGET%" "%PYW%" "app\main.py"
 if not defined RC if not defined PYW start "" /D "%TARGET%" "%TARGET%\start-kindling.cmd"
-rem Close the terminal this ran in, but only the shell that called us: cmd,
-rem powershell or pwsh. A double-clicked console closes itself on exit, and
-rem explorer.exe is never touched.
-if not defined RC powershell -NoProfile -Command "$a=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$PID)).ParentProcessId;$b=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$a)).ParentProcessId;$n=(Get-Process -Id $b -ErrorAction SilentlyContinue).ProcessName;if($n -in 'cmd','powershell','pwsh'){Stop-Process -Id $b -Force}"
+rem Nothing is killed here. A forced kill of the calling shell leaves a dead
+rem tab, and explorer.exe is never a target. The exit code does the closing:
+rem 0 closes a double-clicked console and a Windows Terminal tab, and the
+rem cmd /c wrapper of the one-command install passes that code on.
 
 endlocal & exit /b %EXITCODE%
