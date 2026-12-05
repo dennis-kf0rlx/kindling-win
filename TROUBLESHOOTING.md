@@ -30,9 +30,9 @@ cause is a file left open in an editor or a second installer running. Close thos
 and run it again; the app itself may stay open — the copy is updated and the new
 version starts next time.
 
-**There is no Kindling shortcut on the Desktop.**
+**There is no Kindling shortcut in your Downloads folder.**
 The install says so in its last few lines when Windows refuses to make one
-(a locked-down Desktop folder, for instance). Nothing is lost: `start-kindling.cmd`
+(a locked-down Downloads folder, for instance). Nothing is lost: `start-kindling.cmd`
 in the install folder does the same thing. To make the shortcut by hand,
 right-click `start-kindling.cmd` → *Send to* → *Desktop (create shortcut)*.
 

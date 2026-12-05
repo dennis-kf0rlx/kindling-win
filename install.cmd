@@ -11,8 +11,9 @@ rem over HTTPS, checks that the download really is an archive, unpacks it with
 rem the tar.exe that comes with Windows, and puts it in
 rem %LOCALAPPDATA%\Programs\kindling-win.
 rem
-rem It needs no administrator rights, asks no questions, writes nothing outside
-rem your own profile, and starts nothing it downloaded. Read the rest of this
+rem It needs no administrator rights, asks no questions, and writes nothing
+rem outside your own profile. It puts the shortcut in your Downloads folder,
+rem starts the program it installed, and closes the terminal it ran in. Read the rest of this
 rem file: it is the whole installer.
 rem
 rem This file is straight-line on purpose: no labels, no jumps, no multi-line
@@ -108,9 +109,9 @@ if not defined PYW where pythonw.exe >nul 2>nul
 if not defined PYW if not errorlevel 1 for /f "delims=" %%P in ('where pythonw.exe') do if not defined PYW set "PYW=%%P"
 
 set "SHORTCUT="
-if not defined RC if defined PYW powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop');$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%PYW%';$s.Arguments='app\main.py';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
+if not defined RC if defined PYW powershell -NoProfile -Command "$d=Join-Path $env:USERPROFILE 'Downloads';if(-not(Test-Path $d)){New-Item -ItemType Directory -Path $d|Out-Null};$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%PYW%';$s.Arguments='app\main.py';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
 if not defined RC if defined PYW if errorlevel 1 set "SHORTCUT=1"
-if not defined RC if not defined PYW powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop');$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%TARGET%\start-kindling.cmd';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
+if not defined RC if not defined PYW powershell -NoProfile -Command "$d=Join-Path $env:USERPROFILE 'Downloads';if(-not(Test-Path $d)){New-Item -ItemType Directory -Path $d|Out-Null};$p=Join-Path $d 'Kindling.lnk';$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath='%TARGET%\start-kindling.cmd';$s.WorkingDirectory='%TARGET%';$s.IconLocation='%TARGET%\kindling.ico';$s.Description='Kindling - OPNsense USB installer';$s.Save()"
 if not defined RC if not defined PYW if errorlevel 1 set "SHORTCUT=1"
 
 if defined RC echo.
@@ -124,10 +125,14 @@ if not defined RC echo.
 if not defined RC echo   Installed in %TARGET%
 if not defined RC if defined SHORTCUT echo   The shortcut could not be made, but the program is there.
 if not defined RC if defined UPGRADE echo   Close and reopen Kindling to use the new version.
-if not defined RC if not defined SHORTCUT echo   A "Kindling" shortcut with the flame icon is on your Desktop.
+if not defined RC if not defined SHORTCUT echo   A "Kindling" shortcut with the flame icon is in your Downloads folder.
 if not defined RC echo.
-if not defined RC echo   Start it with that shortcut, or with:
-if not defined RC echo     "%TARGET%\start-kindling.cmd"
-if not defined RC echo.
+if not defined RC echo   Starting Kindling now.
+if not defined RC if defined PYW start "" /D "%TARGET%" "%PYW%" "app\main.py"
+if not defined RC if not defined PYW start "" /D "%TARGET%" "%TARGET%\start-kindling.cmd"
+rem Close the terminal this ran in, but only the shell that called us: cmd,
+rem powershell or pwsh. A double-clicked console closes itself on exit, and
+rem explorer.exe is never touched.
+if not defined RC powershell -NoProfile -Command "$a=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$PID)).ParentProcessId;$b=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$a)).ParentProcessId;$n=(Get-Process -Id $b -ErrorAction SilentlyContinue).ProcessName;if($n -in 'cmd','powershell','pwsh'){Stop-Process -Id $b -Force}"
 
 endlocal & exit /b %EXITCODE%

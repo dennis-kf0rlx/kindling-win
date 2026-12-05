@@ -13,7 +13,7 @@ something trying to hide. This page is the checklist to hold the app to.
 | Reads and writes ordinary files you choose: the stock image, `installer.img`, `deploy.json` | `kindling_core/builder.py` |
 | Starts Rufus, if installed, with the image path as an argument | `app/flash_assist.py` |
 | Draws a window with Tkinter | `app/` |
-| Puts one shortcut (with `kindling.ico`) on your Desktop, when you use the one-command install | `install.cmd` |
+| Puts one shortcut (with `kindling.ico`) in your Downloads folder, starts the app, and closes the terminal it ran in, when you use the one-command install | `install.cmd` |
 
 ## What it never does
 

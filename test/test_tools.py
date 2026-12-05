@@ -114,13 +114,25 @@ def test_the_installer_has_no_labels_to_lose() -> None:
         assert not line.startswith(":"), line
 
 
-def test_the_installer_puts_a_shortcut_on_the_desktop() -> None:
+def test_the_installer_puts_a_shortcut_in_downloads() -> None:
     text = _installer_text()
     assert "WScript.Shell" in text
     assert "Kindling.lnk" in text
     assert "kindling.ico" in text
-    # the shell folder, not a hard-coded %USERPROFILE%\Desktop (OneDrive moves it)
-    assert "[Environment]::GetFolderPath('Desktop')" in text
+    # the user's own Downloads folder; unlike the Desktop, OneDrive does not
+    # move it, so the profile path is the spec'd target
+    assert "Join-Path $env:USERPROFILE 'Downloads'" in text
+
+
+def test_the_installer_starts_the_app_and_closes_the_terminal() -> None:
+    text = _installer_text()
+    # the app it just installed is started, detached, from the install folder
+    assert 'start "" /D "%TARGET%" "%PYW%" "app\\main.py"' in text
+    # the terminal is closed only when it is the calling shell -- cmd,
+    # powershell or pwsh -- never anything else
+    assert "Get-CimInstance Win32_Process" in text
+    assert "Stop-Process -Id $b -Force" in text
+    assert "'cmd','powershell','pwsh'" in text
 
 
 def test_the_icon_is_a_real_icon() -> None:
