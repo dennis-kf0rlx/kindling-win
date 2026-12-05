@@ -36,8 +36,10 @@
   never lands on disk. It fetches the installer archive, unpacks it into
   <code>%LOCALAPPDATA%\Programs\kindling-win</code>, puts a Kindling shortcut
   in your Downloads folder, starts Kindling in a window of its own, and
-  unloads the terminal afterwards so Kindling arrives in the foreground; a
-  failed install says why and waits for a key. No administrator rights.
+  unloads the terminal afterwards so Kindling arrives in the foreground; if
+  Python is missing it asks right there, in the same window, and installs it
+  with winget when you say y; a failed install says why and waits for a key.
+  No administrator rights.
   Command Prompt has no <code>irm</code> — from cmd, use the ZIP below.</p>
 
   <h2>Or without a command</h2>

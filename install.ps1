@@ -85,24 +85,27 @@ Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item $Zip -Force -ErrorAction SilentlyContinue
 
 # The shortcut points straight at pythonw.exe when there is one, so a
-# double-click never flashes a console window; start-kindling.cmd stays as
-# the fallback because it can install Python when it is missing.
-$PYW = $null
-$PyDirs = @(
-    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\pythonw.exe')
-    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\pythonw.exe')
-    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\pythonw.exe')
-    (Join-Path $env:ProgramFiles 'Python313\pythonw.exe')
-    (Join-Path $env:ProgramFiles 'Python312\pythonw.exe')
-    (Join-Path $env:ProgramFiles 'Python311\pythonw.exe')
-)
-foreach ($Candidate in $PyDirs) {
-    if (-not $PYW -and (Test-Path $Candidate)) { $PYW = $Candidate }
+# double-click never flashes a console window. start-kindling.cmd stays for
+# the shortcut and the ZIP flow, where there is no terminal to ask in; the
+# one-command line offers the Python install in its own session instead.
+function Find-PYW {
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\pythonw.exe')
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\pythonw.exe')
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\pythonw.exe')
+        (Join-Path $env:ProgramFiles 'Python313\pythonw.exe')
+        (Join-Path $env:ProgramFiles 'Python312\pythonw.exe')
+        (Join-Path $env:ProgramFiles 'Python311\pythonw.exe')
+    )
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) { return $candidate }
+    }
+    $found = where.exe pythonw.exe 2>$null
+    if ($LASTEXITCODE -eq 0 -and $found) { return ($found | Select-Object -First 1) }
+    return $null
 }
-if (-not $PYW) {
-    $Found = where.exe pythonw.exe 2>$null
-    if ($LASTEXITCODE -eq 0 -and $Found) { $PYW = ($Found | Select-Object -First 1) }
-}
+
+$PYW = Find-PYW
 
 $ShortcutMade = $true
 if (-not $RC) {
@@ -160,13 +163,42 @@ Write-Host "  Installed in $Target"
 if (-not $ShortcutMade) { Write-Host '  The shortcut could not be made, but the program is there.' }
 if ($Upgrade) { Write-Host '  Close and reopen Kindling to use the new version.' }
 if ($ShortcutMade) { Write-Host '  A "Kindling" shortcut with the flame icon is in your Downloads folder.' }
+
+# Python missing? Offer the install right here, in this session: a batch
+# launcher would need a terminal of its own, and the person already has
+# one. start-kindling.cmd stays for the shortcut and the ZIP flow, where
+# there is no terminal to ask in.
+if (-not $PYW) {
+    Write-Host ''
+    Write-Host '  Kindling needs Python 3.10 or newer and this PC has none.'
+    $answer = Read-Host '  Install the latest Python now with winget? [y/N]'
+    if ($answer -notin 'y', 'Y') {
+        Write-Host ''
+        Write-Host '  Kindling itself is installed; Python is not.'
+        Write-Host '  Python 3.10+ is available from https://www.python.org/downloads/windows/'
+        Write-Host '  (tick "Add python.exe to PATH"), then start Kindling from its shortcut.'
+        exit 0
+    }
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        foreach ($pkg in 'Python.Python.3.13', 'Python.Python.3.12') {
+            winget install --id $pkg -e --accept-package-agreements --accept-source-agreements
+            $PYW = Find-PYW
+            if ($PYW) { break }
+        }
+    }
+    if (-not $PYW) {
+        Write-Host ''
+        Write-Host '  Python could not be installed from here. Get it from'
+        Write-Host '  https://www.python.org/downloads/windows/ (tick "Add python.exe'
+        Write-Host '  to PATH"), then run this installer again.'
+        Read-Host '  Press Enter to close this window'
+        exit 1
+    }
+}
+
 Write-Host ''
 Write-Host '  Starting Kindling now.'
-if ($PYW) {
-    Start-Process -FilePath $PYW -ArgumentList 'app\main.py' -WorkingDirectory $Target
-} else {
-    Start-Process -FilePath (Join-Path $Target 'start-kindling.cmd') -WorkingDirectory $Target
-}
+Start-Process -FilePath $PYW -ArgumentList 'app\main.py' -WorkingDirectory $Target
 # Unload the terminal this ran in once the hand-off is made: a live terminal
 # around the new window keeps it behind, and closing the session after the
 # hand-off lets the focus land on the window that maps next -- Kindling.

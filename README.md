@@ -72,8 +72,10 @@ It fetches this repository's archive over HTTPS, unpacks it into
 `%LOCALAPPDATA%\Programs\kindling-win`, puts a **Kindling** shortcut with its
 own flame icon in your Downloads folder, and starts Kindling in a window of
 its own, unloading the terminal afterwards so Kindling arrives in the
-foreground — no administrator rights, no prompts, nothing installed
-system-wide; a failed install says why and waits for a key.
+foreground — no administrator rights, nothing installed system-wide; if
+Python is missing the line asks right there, in the same window, and
+installs it with winget when you say y; a failed install says why and waits
+for a key.
 `install.ps1` is the whole installer and you can read it before running it;
 the only thing it starts is the program it just installed.
 

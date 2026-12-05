@@ -291,7 +291,17 @@ def test_the_ps1_installer_mirrors_install_cmd() -> None:
     assert "tar.exe -tf" in text
     assert "robocopy" in text and "/E" in text
     assert "WScript.Shell" in text and "Kindling.lnk" in text
-    assert "Start-Process" in text and "start-kindling.cmd" in text
+    assert "Start-Process" in text
+    # the one-command line must not open a second terminal: the Python
+    # offer happens in the session that is already running. The shortcut
+    # may still point at the launcher when Python is missing -- that is
+    # the double-click path, where its window is the only window.
+    code = "\n".join(line for line in text.splitlines()
+                     if not line.strip().startswith("#"))
+    launches = [line for line in code.splitlines() if "Start-Process" in line]
+    assert launches
+    assert all("start-kindling" not in line for line in launches)
+    assert "winget" in code
     # failure stays readable: a message, a pause, then exit 1; success
     # unloads the terminal after the hand-off so the focus lands on the
     # window that maps next
