@@ -50,31 +50,29 @@ to do if Windows shows a warning anyway.
 
 Pick either way; both end with the same source on your disk.
 
-**One command.** Paste this into a Command Prompt or a PowerShell window:
+**One command.** In a PowerShell window, the winutil way:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1) -join [char]10)"
+irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1 | iex
 ```
 
-That is the standard PowerShell install line — `irm` the script, `iex` it —
-the same pair winutil, uv and Chocolatey use, with the `-ExecutionPolicy
-Bypass` wrapper so the same line works in Command Prompt, Windows PowerShell
-5.1 and PowerShell 7. The `-join [char]10` is not decoration: on the test VM,
-Windows PowerShell 5.1 emitted the fetched text as several objects, and piping
-`irm` straight into `iex` re-invoked `iex` once per object — blank lines
-became "empty string" errors and brace lines became parse errors. Joining
-first makes `iex` run the whole file exactly once on every host. The script
-itself never lands on disk. The URL is raw GitHubusercontent, so it serves
-whatever is on `main` the moment it is pushed.
+That is the standard install line winutil, uv and Chocolatey document: `irm`
+the script, `iex` it, in the session you are already in. No wrapper process —
+the `powershell -Command` wrapper that once surrounded this line is what split
+the pipeline into per-object `iex` calls on Windows PowerShell 5.1 — and
+execution policy never gates an in-process `irm | iex` (it gates `.ps1`
+files), so there is nothing to bypass. Command Prompt has no `irm`; from cmd,
+use the ZIP below. The script itself never lands on disk. The URL is raw
+GitHubusercontent, so it serves whatever is on `main` the moment it is pushed.
 
 Running it again updates the copy in place — the app may be open; it picks the
 new version up next time it starts.
 
 It fetches this repository's archive over HTTPS, unpacks it into
 `%LOCALAPPDATA%\Programs\kindling-win`, puts a **Kindling** shortcut with its
-own flame icon in your Downloads folder, starts Kindling, and exits 0 so the
-terminal closes itself — no administrator rights, no prompts, nothing
-installed system-wide; a failed install says why and waits for a key.
+own flame icon in your Downloads folder, and starts Kindling in a window of
+its own — no administrator rights, no prompts, nothing installed
+system-wide; a failed install says why and waits for a key.
 `install.ps1` is the whole installer and you can read it before running it;
 the only thing it starts is the program it just installed.
 

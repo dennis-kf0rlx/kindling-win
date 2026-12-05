@@ -231,9 +231,8 @@ def test_launcher_pythonw_path_closes_the_window() -> None:
 
 # -- the documented one-liner ----------------------------------------------
 _ONE_LINER = (
-    'powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((irm '
-    'https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1)'
-    ' -join [char]10)"'
+    'irm https://raw.githubusercontent.com/dennis-kf0rlx/kindling-win/main/install.ps1'
+    ' | iex'
 )
 
 
@@ -246,18 +245,16 @@ def test_the_documented_one_liner_is_the_same_in_both_places() -> None:
 
 
 def test_the_one_liner_is_the_standard_powershell_shape() -> None:
-    # irm the script, iex it -- the winutil/uv/Chocolatey pair -- with the
-    # -ExecutionPolicy Bypass wrapper so the same line works in Command
-    # Prompt, Windows PowerShell 5.1 and 7
-    assert _ONE_LINER.startswith(
-        "powershell -NoProfile -ExecutionPolicy Bypass -Command ")
-    # the join is load-bearing: on the test VM, Windows PowerShell 5.1
-    # emitted the fetched text as several objects and the pipe form
-    # re-invoked iex once per object (empty-string and fragment parse
-    # errors); joining first runs the whole file exactly once everywhere
-    assert "iex ((" in _ONE_LINER
-    assert "-join [char]10" in _ONE_LINER
-    assert " | iex" not in _ONE_LINER
+    # the winutil/uv/Chocolatey line verbatim: irm the script, iex it
+    assert _ONE_LINER.startswith("irm ")
+    assert _ONE_LINER.endswith("| iex")
+    # run in the session the user is already in: no wrapper process. The
+    # powershell -Command wrapper that once surrounded this line is what
+    # split the pipeline into per-object iex calls on Windows PowerShell
+    # 5.1 (VM evidence, 2026-12-05)
+    assert "-Command" not in _ONE_LINER
+    assert "-join" not in _ONE_LINER
+    assert "[char]" not in _ONE_LINER
     # the download-to-temp-file shape stays out: nothing is left on disk
     assert "curl" not in _ONE_LINER.lower()
     assert "%TEMP%" not in _ONE_LINER
