@@ -15,7 +15,8 @@ can read, run, and check.
    checks it against OPNsense's published SHA-256.
 2. Asks for the handful of settings the firewall needs — in practice, just the
    LAN address.
-3. Builds `installer.img` and shows you every step while it works.
+3. Builds the installer image — `OPN-image-<stamp>.img` by default — and shows
+   you every step while it works.
 4. Walks you through writing that file to a USB stick with Rufus.
 
 ## What it deliberately does not do
@@ -124,8 +125,8 @@ tells you where to get it.
   finishes with the SHA-256 of the file it made.
 
 Downloads go where Windows downloads always go: the **Downloads** folder. The
-`.bz2` stays there, the unpacked `.img` lands next to it, and the build writes
-`installer.img` beside them. The original download is never modified, and
+`.bz2` stays there, the unpacked `.img` lands next to it, and the build writes `OPN-image-<stamp>.img`
+beside them. The original download is never modified, and
 nothing is remembered between runs: each launch starts with no image chosen and
 the default settings.
 

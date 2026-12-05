@@ -81,7 +81,7 @@ class BuildPage(Page):
         state = self.app.state
         image = state.image.name if state.image else "— none —"
         settings = state.profile.get("lan", {}).get("ip", "—")
-        output = state.output.name if state.output else "installer.img"
+        output = state.output.name if state.output else "OPN-image-<stamp>.img"
         self.checklist.configure(
             text=f"Image     : {image}\n"
                  f"Settings  : LAN {settings}\n"

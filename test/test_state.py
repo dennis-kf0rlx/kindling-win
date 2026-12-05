@@ -10,10 +10,12 @@ def test_default_output_never_overwrites(tmp_path: Path) -> None:
     image = tmp_path / "OPNsense.img"
     image.write_bytes(b"x")
     first = state_mod.default_output(image)
-    assert first == tmp_path / "installer.img"
+    assert first.parent == tmp_path
+    assert first.name.startswith("OPN-image-") and first.suffix == ".img"
     first.write_bytes(b"built")
     second = state_mod.default_output(image)
-    assert second == tmp_path / "installer-2.img"
+    assert second != first
+    assert second.name.startswith("OPN-image-")
 
 
 def test_a_new_window_starts_empty(tmp_path: Path) -> None:

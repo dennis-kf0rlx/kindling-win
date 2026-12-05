@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import queue
 import sys
+import time
 import traceback
 from pathlib import Path
 
@@ -340,8 +341,9 @@ def run_gui(state) -> int:
             initial = self.state.output or self.state.image
             folder = initial.parent if initial else acquire.download_dir()
             chosen = filedialog.asksaveasfilename(
-                title="Where should installer.img go?",
-                initialdir=str(folder), initialfile="installer.img",
+                title="Where should the installer image go?",
+                initialdir=str(folder),
+                initialfile=f"OPN-image-{time.strftime('%Y%m%d-%H%M%S')}.img",
                 defaultextension=".img",
                 filetypes=[("Disk image", "*.img")])
             if not chosen:

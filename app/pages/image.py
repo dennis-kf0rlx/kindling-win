@@ -117,7 +117,7 @@ class ImagePage(Page):
             self.allow_next()
             self.detail.configure(
                 text=f"{megabytes:,.0f} MB on disk. This file is not changed; "
-                     f"kindling writes installer.img next to it.")
+                     f"kindling writes OPN-image-<stamp>.img next to it.")
             self.show_version(self.image)
         else:
             self.status.configure(text="No OPNsense image chosen yet.")
@@ -157,7 +157,7 @@ class ImagePage(Page):
         info = builder_mod.read_version(image)
         megabytes = image.stat().st_size / (1 << 20)
         base = (f"{megabytes:,.0f} MB on disk. This file is not changed; "
-                f"kindling writes installer.img next to it.")
+                f"kindling writes OPN-image-<stamp>.img next to it.")
         if info.usable and info.version == releases.VERSION:
             self.detail.configure(
                 style="Good.TLabel",
@@ -241,9 +241,9 @@ class ImagePage(Page):
     def ask_where_to_write(self) -> None:
         """Ask for the file name now, not when the build is about to start.
 
-        Without this the build writes installer.img next to the image without
-        ever asking; with it, the name and folder are the person's choice and
-        it is settled before the settings screen.
+        Without this the build writes its default OPN-image name next to the
+        image without ever asking; with it, the name and folder are the
+        person's choice, settled before the settings screen.
         """
         if self.app.state.output:
             return

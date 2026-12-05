@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+import time
 from typing import Any
 
 from kindling_core import acquire, releases
@@ -28,12 +29,17 @@ def forget() -> None:
 
 
 def default_output(image: Path | None) -> Path:
-    """Put installer.img next to the stock image, never overwriting a build."""
+    """Put the build next to the stock image, never overwriting a build.
+
+    The name carries the moment of the build -- OPN-image-<stamp>.img -- so
+    two builds side by side keep both; a name that is taken gets a counter.
+    """
     folder = image.parent if image else Path.home() / "Downloads"
-    candidate = folder / "installer.img"
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    candidate = folder / f"OPN-image-{stamp}.img"
     counter = 2
     while candidate.exists():
-        candidate = folder / f"installer-{counter}.img"
+        candidate = folder / f"OPN-image-{stamp}-{counter}.img"
         counter += 1
     return candidate
 

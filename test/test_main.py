@@ -29,3 +29,12 @@ def test_the_window_raises_itself_on_startup() -> None:
 def test_a_second_launch_still_brings_the_running_window_forward() -> None:
     body = _method(_app_text(), "_watch_single")
     assert "self._raise_to_front()" in body
+
+
+def test_the_save_dialog_defaults_to_a_timestamped_name() -> None:
+    # the person's builds should not all be called installer.img: the dialog
+    # offers OPN-image-<stamp>.img and the state default matches
+    text = _app_text()
+    assert 'initialfile=f"OPN-image-{time.strftime' in text
+    state = (ROOT / "app" / "state.py").read_text(encoding="utf-8")
+    assert 'f"OPN-image-{stamp}.img"' in state
