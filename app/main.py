@@ -158,6 +158,8 @@ def run_gui(state) -> int:
                                          f"nothing to install.")
             self.after(80, self._pump)
             self.after(400, self._watch_single)
+            # a fresh window can map behind the terminal that handed it off
+            self.after(150, self._raise_to_front)
 
         # -- scrolling ----------------------------------------------------
         def _sync_sheet(self, _event=None) -> None:
@@ -255,15 +257,26 @@ def run_gui(state) -> int:
             self.status.configure(text="Working…")
             return True
 
+        def _raise_to_front(self) -> None:
+            """Come forward: lift, take the keyboard, blink topmost.
+
+            Windows can map a window that a launcher handed off -- the
+            installer, start-kindling.cmd -- behind the terminal that
+            launched it; the brief topmost toggle wins the z-order even
+            when the foreground lock refuses SetForegroundWindow, and
+            focus_force asks for the keyboard once we are in front.
+            """
+            self.deiconify()
+            self.state("normal")          # also when it was minimised
+            self.lift()
+            self.focus_force()
+            self.attributes("-topmost", True)
+            self.after(600, lambda: self.attributes("-topmost", False))
+
         def _watch_single(self) -> None:
             """Come forward when a second launch asked for us."""
             if self.instance.take_request():
-                self.deiconify()
-                self.state("normal")          # also when it was minimised
-                self.lift()
-                self.focus_force()
-                self.attributes("-topmost", True)
-                self.after(600, lambda: self.attributes("-topmost", False))
+                self._raise_to_front()
                 self.log.append(events.INFO, "brought to the front: kindling was "
                                              "started again")
             self.after(400, self._watch_single)

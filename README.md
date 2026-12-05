@@ -91,8 +91,8 @@ install it is `%LOCALAPPDATA%\Programs\kindling-win`). (In a
 PowerShell window the name alone will not run — type `.\start-kindling.cmd`, or
 just run `python app\main.py`.)
 
-A window opens, and nothing else: the launcher hands off to `pythonw.exe`, so no
-console window is left behind. Only one Kindling window can run at a time —
+A window opens in the foreground, and nothing else: the launcher hands off to
+`pythonw.exe`, so no console window is left behind. Only one Kindling window can run at a time —
 starting it again brings the open one to the front instead of opening a second. If the app ever fails to start, run
 `start-kindling.cmd` from a Command Prompt and the console shows the reason;
 when the app itself is what failed, it stays open until you press a key.
